@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle e Conferência de Produtos</title>
+  <!-- SheetJS para importar/exportar Excel .xlsx -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --warning: #b45309;
+      --purple: #6d28d9;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --col-divider: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    body.resizing-col, body.resizing-col * {
+      cursor: col-resize !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    body.pseudo-fullscreen header { padding: 8px 14px; }
+    body.pseudo-fullscreen main { max-width: none; margin: 8px auto 16px; padding: 0 10px; }
+
+    /* Tela de Login */
+    .auth-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .auth-card {
+      background: var(--card); border-radius: 14px; border: 1px solid var(--border);
+      width: 100%; max-width: 390px; padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .auth-card h1 { margin: 0 0 6px; font-size: 20px; color: var(--text); }
+    .auth-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); }
+    .auth-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .auth-field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .auth-field input {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; outline: none;
+    }
+    .auth-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.15); }
+    .auth-error {
+      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin-bottom: 12px; display: none;
+    }
+    .auth-btn { width: 100%; justify-content: center; padding: 11px; font-size: 14px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .top-bar {
+      max-width: 1480px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    body.pseudo-fullscreen .top-bar,
+    body.pseudo-fullscreen .stats { max-width: none; }
+    .search-group {
+      display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 280px;
+    }
+    input[type="text"], input[type="password"], select {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; outline: none; background: #fff;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.15);
+    }
+    #busca { flex: 1; min-width: 220px; font-weight: 500; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .file-label {
+      padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-outline { background: #f9fafb; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #e5e7eb; }
+    .btn-log { background: #f5f3ff; color: var(--purple); border: 1px solid #ddd6fe; }
+    .btn-log:hover:not(:disabled) { background: #ede9fe; }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    input[type="file"] { display: none; }
+
+    .log-badge {
+      background: var(--purple); color: #fff; border-radius: 999px;
+      padding: 1px 7px; font-size: 11px; font-weight: 700;
+    }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px; background: #eff6ff;
+      color: #1e40af; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 600;
+    }
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block;
+    }
+    .sync-dot.offline { background: #ef4444; }
+
+    .stats {
+      max-width: 1480px; margin: 10px auto 0;
+      display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted);
+    }
+    .stats strong { color: var(--text); }
+
+    main { max-width: 1480px; margin: 16px auto 40px; padding: 0 20px; }
+    .pager {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; font-size: 13px; color: var(--muted);
+    }
+    .pager-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .table-wrap {
+      background: var(--card); border-radius: 10px; border: 1px solid var(--border);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    table {
+      width: 1260px;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th {
+      position: relative;
+      background: #f8fafc;
+      text-align: left;
+      padding: 11px 14px 11px 12px;
+      border-bottom: 2px solid var(--border);
+      border-right: 1px solid var(--border);
+      color: #374151;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    th:last-child { border-right: none; }
+    th.num { text-align: right; }
+    th.center { text-align: center; }
+
+    .col-resizer {
+      position: absolute; top: 0; right: -8px; width: 18px; height: 100%;
+      cursor: col-resize; touch-action: none; z-index: 10;
+    }
+    .col-resizer::after {
+      content: ""; position: absolute; top: 16%; bottom: 16%; left: 8px; width: 2px;
+      background: rgba(29, 78, 216, 0.25); border-radius: 2px; transition: background 0.15s, width 0.15s;
+    }
+    .col-resizer:hover::after, .col-resizer.active::after { background: var(--primary); width: 3px; }
+
+    td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      border-right: 1px solid var(--col-divider);
+      vertical-align: middle;
+      overflow: hidden;
+    }
+    td:last-child { border-right: none; }
+
+    tr:hover td { background: #f9fafb; }
+    tr.ok-row td { background: #f0fdf4; }
+    tr.ok-row:hover td { background: #dcfce7; }
+    tr.edited-row td:first-child { box-shadow: inset 4px 0 0 var(--purple); }
+
+    .cell-input {
+      width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px;
+      background: transparent; font-size: 13.5px; color: var(--text);
+    }
+    .cell-input:hover { border-color: #cbd5e1; background: #fff; }
+    .cell-input:focus { border-color: var(--primary); background: #fff; outline: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+    .w-cod { font-weight: 700; }
+
+    .badge-ok { color: var(--success); font-weight: 700; }
+    .badge-pend { color: var(--warning); font-weight: 600; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0;
+      pointer-events: none; transition: opacity 0.25s; z-index: 90;
+    }
+    .toast.show { opacity: 1; }
+
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 40; display: none;
+    }
+    .drawer-overlay.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -480px; width: 100%; max-width: 460px; height: 100dvh;
+      background: var(--card); box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+      z-index: 50; display: flex; flex-direction: column; transition: right 0.25s ease;
+    }
+    .drawer.open { right: 0; }
+    .drawer-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc;
+    }
+    .drawer-header h2 { margin: 0; font-size: 16px; color: var(--text); }
+    .drawer-tools {
+      padding: 10px 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px; background: #fff;
+    }
+    .drawer-tools-row {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .drawer-hint { font-size: 12px; color: var(--muted); }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .log-item {
+      border: 1px solid var(--border); border-left: 4px solid var(--purple);
+      border-radius: 8px; padding: 10px 12px; background: #fafafa; font-size: 13px;
+    }
+    .log-item-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; color: var(--muted); margin-bottom: 4px; gap: 8px;
+    }
+    .log-user {
+      display: inline-block; background: #ede9fe; color: #5b21b6;
+      padding: 1px 6px; border-radius: 4px; font-weight: 600; font-size: 11px; margin-bottom: 4px;
+    }
+    .log-item-prod { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .log-diff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
+    .val-old { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; text-decoration: line-through; }
+    .val-new { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .log-empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 14px; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+      width: 100%; max-width: 520px; max-height: 88dvh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+    .modal-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; background: #f8fafc;
+    }
+    .modal-header h2 { margin: 0; font-size: 16px; }
+    .modal-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .layout-row {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      background: #fafafa; display: flex; flex-direction: column; gap: 8px;
+    }
+    .layout-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .layout-row-title { font-weight: 700; font-size: 13.5px; }
+    .layout-move-btns { display: inline-flex; gap: 6px; }
+    .layout-move-btns button { padding: 5px 10px; font-size: 12px; }
+    .layout-width-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+    .layout-width-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+    .layout-width-val { min-width: 54px; text-align: right; font-weight: 600; color: var(--text); }
+    .modal-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; background: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 10px 12px; }
+      main { padding: 0 10px; margin: 10px auto 32px; }
+      button, .file-label { padding: 8px 11px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Tela de Login -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <h1>🔐 Acesso à Equipe</h1>
+    <p>Digite seu nome de usuário e senha para editar o estoque e registrar alterações.</p>
+    <div class="auth-error" id="authError"></div>
+    <form onsubmit="fazerLogin(event)">
+      <div class="auth-field">
+        <label for="loginUsuario">Usuário</label>
+        <input type="text" id="loginUsuario" required placeholder="ex: maria" autocomplete="username" autocapitalize="none" />
+      </div>
+      <div class="auth-field">
+        <label for="loginSenha">Senha</label>
+        <input type="password" id="loginSenha" required placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn-primary auth-btn" id="btnEntrar">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<header>
+  <div class="top-bar">
+    <div class="search-group">
+      <input type="text" id="busca" placeholder="🔍 Buscar por código (ex: 1571), nome ou observação..." />
+      <select id="filtroStatus">
+        <option value="TODOS">Todos os status</option>
+        <option value="OK">Somente OK</option>
+        <option value="SEM CONFERENCIA">Somente SEM CONFERENCIA</option>
+        <option value="ALTERADOS">Somente Alterados</option>
+      </select>
+      <button class="btn-outline" onclick="limparBusca()">Limpar</button>
+    </div>
+
+    <div class="actions">
+      <span class="user-pill" id="userPill" title="Status de sincronização">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="userLabel">Conectando...</span>
+      </span>
+      <button class="btn-outline" onclick="abrirLayoutModal()">📐 Layout</button>
+      <button class="btn-outline" id="btnFullscreen" onclick="alternarTelaCheia()">⛶ Tela cheia</button>
+      <button class="btn-log" onclick="abrirLog()">
+        📜 Log <span class="log-badge" id="logCount">0</span>
+      </button>
+      <button class="btn-outline" onclick="adicionarProduto()">+ Novo</button>
+      <label class="file-label btn-outline" title="Enviar itens de um JSON ou Excel para o banco online">
+        📂 Importar p/ Nuvem
+        <input type="file" id="importarArquivo" accept=".json,.xlsx,.xls" />
+      </label>
+      <button class="btn-outline" onclick="baixarJSON()">💾 JSON</button>
+      <button class="btn-success" onclick="exportarExcel()">📊 Excel</button>
+      <button class="btn-danger" onclick="sair()">Sair</button>
+    </div>
+  </div>
+  <div class="stats" id="statsBar"></div>
+</header>
+
+<main>
+  <div class="pager">
+    <div id="pagerInfo"></div>
+    <div class="pager-controls">
+      <label style="display:inline-flex;align-items:center;gap:6px;">
+        Por página:
+        <select id="pageSize" onchange="alterarPageSize(this.value)">
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="250">250</option>
+          <option value="500">500</option>
+          <option value="0">Todos</option>
+        </select>
+      </label>
+      <button class="btn-outline" id="btnPrevPage" onclick="mudarPagina(-1)">← Anterior</button>
+      <button class="btn-outline" id="btnNextPage" onclick="mudarPagina(1)">Próxima →</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tabelaProdutos">
+      <colgroup id="tabelaColgroup"></colgroup>
+      <thead id="tabelaCabecalho"></thead>
+      <tbody id="tabelaCorpo"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- Modal de Ordem e Largura das Colunas -->
+<div class="modal-overlay" id="layoutModalOverlay" onclick="fecharLayoutModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>📐 Ordem e Distância das Colunas</h2>
+      <button class="btn-outline" onclick="fecharLayoutModal()">✕ Fechar</button>
+    </div>
+    <div class="modal-body" id="layoutLista"></div>
+    <div class="modal-footer">
+      <button class="btn-danger" onclick="restaurarLayoutPadrao()">↺ Restaurar padrão</button>
+      <button class="btn-primary" onclick="fecharLayoutModal()">Concluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Painel Lateral de Log -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="fecharLog()"></div>
+<aside class="drawer" id="logDrawer">
+  <div class="drawer-header">
+    <h2>📜 Histórico da Equipe</h2>
+    <button class="btn-outline" onclick="fecharLog()">✕ Fechar</button>
+  </div>
+  <div class="drawer-tools">
+    <input type="text" id="buscaLog" placeholder="🔎 Buscar por usuário, código, produto, campo..." oninput="renderizarLog()" />
+    <div class="drawer-tools-row">
+      <span class="drawer-hint">Registra ao sair do campo editado.</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-outline" onclick="recarregarLogs()">↻ Atualizar</button>
+        <button class="btn-outline" onclick="exportarLogTXT()">⬇️ Baixar (.txt)</button>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-body" id="logLista"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // === CONFIGURAÇÃO DO SUPABASE ===
+  const SUPABASE_URL = "https://oqtvdwldzjfnrmpqgapo.supabase.co";
+  const SUPABASE_ANON_KEY = "COLE_AQUI_SUA_PUBLISHABLE_KEY";
+  const DOMINIO_EQUIPE = "equipe.local";
+  // =================================
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const COL_WIDTHS_KEY = "produtos_col_widths_v1";
+  const COL_ORDER_KEY = "produtos_col_order_v1";
+
+  const COLUNAS_DEF = [
+    { key: "codigo", label: "Código", width: 105, align: "left" },
+    { key: "nome", label: "Nome", width: 340, align: "left" },
+    { key: "un", label: "UN", width: 80, align: "center" },
+    { key: "estoque", label: "Estoque", width: 115, align: "right" },
+    { key: "custo", label: "Custo", width: 115, align: "right" },
+    { key: "est_cus", label: "Est+Cus", width: 125, align: "right" },
+    { key: "conferido", label: "Conferido", width: 185, align: "left" },
+    { key: "obs", label: "OBS", width: 220, align: "left" }
+  ];
+
+  const NOMES_CAMPOS = {
+    codigo: "Código", nome: "Nome", un: "UN", estoque: "Estoque",
+    custo: "Custo", conferido: "Conferido", obs: "OBS", novo: "Novo Produto"
+  };
+
+  let usuarioAtual = null;
+  let canalRealtime = null;
+  let ordemColunas = COLUNAS_DEF.map(c => c.key);
+  let largurasColunas = Object.fromEntries(COLUNAS_DEF.map(c => [c.key, c.width]));
+  const edicoesEmFoco = new Map();
+
+  let produtos = [];
+  let produtoPorId = new Map();
+  let logs = [];
+  let statsCache = { totalItens: 0, totalOk: 0, totalSem: 0, totalAlterados: 0, somaValor: 0 };
+  let buscaTimer = null;
+  let paginaAtual = 1;
+  let pageSize = 50;
+  let totalFiltradosCache = 0;
+
+  function usuarioParaEmail(usuario) {
+    const limpo = String(usuario || "").trim().toLowerCase();
+    if (!limpo) return "";
+    return limpo.includes("@") ? limpo : `${limpo}@${DOMINIO_EQUIPE}`;
+  }
+
+  function formatarUsuarioLog(emailOuUsuario) {
+    return String(emailOuUsuario || "desconhecido").replace(new RegExp(`@${DOMINIO_EQUIPE}$`, "i"), "");
+  }
+
+  function obterColunaDef(key) {
+    return COLUNAS_DEF.find(c => c.key === key) || COLUNAS_DEF[0];
+  }
+
+  function carregarConfigLayout() {
+    try {
+      const savedOrder = JSON.parse(localStorage.getItem(COL_ORDER_KEY) || "null");
+      if (Array.isArray(savedOrder)) {
+        const validas = savedOrder.filter(k => COLUNAS_DEF.some(c => c.key === k));
+        const faltantes = COLUNAS_DEF.map(c => c.key).filter(k => !validas.includes(k));
+        ordemColunas = [...validas, ...faltantes];
+      }
+    } catch (e) {}
+
+    try {
+      const savedWidths = JSON.parse(localStorage.getItem(COL_WIDTHS_KEY) || "null");
+      if (savedWidths && typeof savedWidths === "object") {
+        COLUNAS_DEF.forEach(c => {
+          const val = Number(savedWidths[c.key]);
+          if (!isNaN(val) && val >= 55 && val <= 900) largurasColunas[c.key] = Math.round(val);
+        });
+      }
+    } catch (e) {}
+  }
+
+  function salvarConfigLayout() {
+    localStorage.setItem(COL_ORDER_KEY, JSON.stringify(ordemColunas));
+    localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(largurasColunas));
+  }
+
+  function construirEstruturaTabela() {
+    const colgroup = document.getElementById("tabelaColgroup");
+    const thead = document.getElementById("tabelaCabecalho");
+
+    colgroup.innerHTML = ordemColunas.map(key => {
+      const w = largurasColunas[key] || obterColunaDef(key).width;
+      return `<col data-key="${key}" style="width:${w}px;" />`;
+    }).join("");
+
+    const thCells = ordemColunas.map((key, idx) => {
+      const def = obterColunaDef(key);
+      const cls = def.align === "right" ? "num" : def.align === "center" ? "center" : "";
+      return `<th class="${cls}">${escapeHtml(def.label)}<div class="col-resizer" data-idx="${idx}" data-key="${key}"></div></th>`;
+    }).join("");
+
+    thead.innerHTML = `<tr>${thCells}</tr>`;
+    atualizarLarguraTotalTabela();
+    vincularResizers();
+  }
+
+  function atualizarLarguraTotalTabela() {
+    const tabela = document.getElementById("tabelaProdutos");
+    const total = ordemColunas.reduce((acc, key) => acc + (largurasColunas[key] || obterColunaDef(key).width), 0);
+    tabela.style.width = total + "px";
+  }
+
+  function vincularResizers() {
+    document.querySelectorAll("#tabelaCabecalho .col-resizer").forEach(resizer => {
+      resizer.addEventListener("pointerdown", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = this.dataset.key;
+        const col = document.querySelector(`#tabelaColgroup col[data-key="${key}"]`);
+        if (!col) return;
+
+        const startX = e.clientX;
+        const startWidth = col.getBoundingClientRect().width;
+        this.setPointerCapture(e.pointerId);
+        this.classList.add("active");
+        document.body.classList.add("resizing-col");
+
+        const onMove = (ev) => {
+          const novaLargura = Math.max(55, Math.min(900, Math.round(startWidth + (ev.clientX - startX))));
+          largurasColunas[key] = novaLargura;
+          col.style.width = novaLargura + "px";
+          atualizarLarguraTotalTabela();
+        };
+
+        const onFinish = () => {
+          this.classList.remove("active");
+          document.body.classList.remove("resizing-col");
+          resizer.removeEventListener("pointermove", onMove);
+          resizer.removeEventListener("pointerup", onFinish);
+          resizer.removeEventListener("pointercancel", onFinish);
+          salvarConfigLayout();
+          if (document.getElementById("layoutModalOverlay").classList.contains("open")) renderizarLayoutModal();
+        };
+
+        resizer.addEventListener("pointermove", onMove);
+        resizer.addEventListener("pointerup", onFinish);
+        resizer.addEventListener("pointercancel", onFinish);
+      });
+    });
+  }
+
+  function abrirLayoutModal() {
+    renderizarLayoutModal();
+    document.getElementById("layoutModalOverlay").classList.add("open");
+  }
+
+  function fecharLayoutModal(event) {
+    if (event && event.target !== event.currentTarget) return;
+    document.getElementById("layoutModalOverlay").classList.remove("open");
+  }
+
+  function renderizarLayoutModal() {
+    const lista = document.getElementById("layoutLista");
+    lista.innerHTML = ordemColunas.map((key, idx) => {
+      const def = obterColunaDef(key);
+      const largura = largurasColunas[key] || def.width;
+      return `
+        <div class="layout-row">
+          <div class="layout-row-top">
+            <span class="layout-row-title">${idx + 1}. ${escapeHtml(def.label)}</span>
+            <div class="layout-move-btns">
+              <button class="btn-outline" ${idx === 0 ? "disabled" : ""} onclick="moverColuna(${idx}, -1)">↑</button>
+              <button class="btn-outline" ${idx === ordemColunas.length - 1 ? "disabled" : ""} onclick="moverColuna(${idx}, 1)">↓</button>
+            </div>
+          </div>
+          <div class="layout-width-row">
+            <span>Largura</span>
+            <input type="range" min="55" max="650" step="5" value="${largura}" oninput="alterarLarguraColuna('${key}', this.value)" />
+            <span class="layout-width-val" id="lbl-w-${key}">${largura}px</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function moverColuna(idx, direcao) {
+    const novoIdx = idx + direcao;
+    if (novoIdx < 0 || novoIdx >= ordemColunas.length) return;
+    [ordemColunas[idx], ordemColunas[novoIdx]] = [ordemColunas[novoIdx], ordemColunas[idx]];
+    salvarConfigLayout();
+    construirEstruturaTabela();
+    renderizar();
+    renderizarLayoutModal();
+  }
+
+  function alterarLarguraColuna(key, valor) {
+    const w = Math.max(55, Math.min(900, Number(valor) || 100));
+    largurasColunas[key] = w;
+    const col = document.querySelector(`#tabelaColgroup col[data-key="${key}"]`);
+    if (col) col.style.width = w + "px";
+    const lbl = document.getElementById(`lbl-w-${key}`);
+    if (lbl) lbl.textContent = w + "px";
+    atualizarLarguraTotalTabela();
+    salvarConfigLayout();
+  }
+
+  function restaurarLayoutPadrao() {
+    ordemColunas = COLUNAS_DEF.map(c => c.key);
+    largurasColunas = Object.fromEntries(COLUNAS_DEF.map(c => [c.key, c.width]));
+    salvarConfigLayout();
+    construirEstruturaTabela();
+    renderizar();
+    renderizarLayoutModal();
+    mostrarToast("Layout padrão restaurado!");
+  }
+
+  function atualizarBotaoFullscreen() {
+    const btn = document.getElementById("btnFullscreen");
+    const ativo = Boolean(document.fullscreenElement) || document.body.classList.contains("pseudo-fullscreen");
+    if (btn) btn.textContent = ativo ? "🗗 Sair" : "⛶ Tela cheia";
+  }
+
+  async function alternarTelaCheia() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else document.body.classList.toggle("pseudo-fullscreen");
+    } catch (e) {
+      document.body.classList.toggle("pseudo-fullscreen");
+    }
+    atualizarBotaoFullscreen();
+  }
+
+  document.addEventListener("fullscreenchange", atualizarBotaoFullscreen);
+
+  function normalizar(txt) {
+    return String(txt || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function montarItem(row) {
+    const est = Number(row.estoque) || 0;
+    const cus = Number(row.custo) || 0;
+    return {
+      id: row.id,
+      codigo: String(row.codigo ?? ""),
+      nome: String(row.nome ?? ""),
+      un: String(row.un ?? "UN"),
+      estoque: est,
+      custo: cus,
+      est_cus: Number((est * cus).toFixed(6)),
+      conferido: String(row.conferido ?? "SEM CONFERENCIA"),
+      obs: String(row.obs ?? ""),
+      alterado: Boolean(row.alterado),
+      updated_at: row.updated_at || null,
+      updated_by: row.updated_by || null,
+      _busca: normalizar(`${row.codigo} ${row.nome} ${row.obs} ${row.conferido}`)
+    };
+  }
+
+  function recalcularStatsCache() {
+    let totalOk = 0, totalAlterados = 0, somaValor = 0;
+    for (let i = 0; i < produtos.length; i++) {
+      const p = produtos[i];
+      if (p.conferido === "OK") totalOk++;
+      if (p.alterado) totalAlterados++;
+      somaValor += Number(p.est_cus) || 0;
+    }
+    statsCache = {
+      totalItens: produtos.length,
+      totalOk,
+      totalSem: produtos.length - totalOk,
+      totalAlterados,
+      somaValor
+    };
+  }
+
+  function definirStatusSync(online) {
+    const dot = document.getElementById("syncDot");
+    if (dot) dot.classList.toggle("offline", !online);
+  }
+
+  // === AUTENTICAÇÃO ===
+  async function fazerLogin(e) {
+    e.preventDefault();
+    const errBox = document.getElementById("authError");
+    const btn = document.getElementById("btnEntrar");
+    errBox.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Entrando...";
+
+    const usuarioInput = document.getElementById("loginUsuario").value;
+    const email = usuarioParaEmail(usuarioInput);
+    const password = document.getElementById("loginSenha").value;
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false;
+    btn.textContent = "Entrar";
+
+    if (error) {
+      errBox.textContent = "Usuário ou senha inválidos.";
+      errBox.style.display = "block";
+      return;
+    }
+
+    usuarioAtual = data.user;
+    iniciarSessao();
+  }
+
+  async function sair() {
+    flushEdicoesEmFoco();
+    if (canalRealtime) {
+      await sb.removeChannel(canalRealtime);
+      canalRealtime = null;
+    }
+    await sb.auth.signOut();
+    usuarioAtual = null;
+    document.getElementById("authOverlay").style.display = "flex";
+    document.getElementById("userLabel").textContent = "Desconectado";
+  }
+
+  async function iniciarSessao() {
+    document.getElementById("authOverlay").style.display = "none";
+    document.getElementById("userLabel").textContent = formatarUsuarioLog(usuarioAtual?.email);
+    await Promise.all([carregarProdutosRemotos(), recarregarLogs()]);
+    assinarRealtime();
+  }
+
+  async function carregarProdutosRemotos() {
+    const { data, error } = await sb
+      .from("produtos")
+      .select("*")
+      .order("codigo", { ascending: true });
+
+    if (error) {
+      definirStatusSync(false);
+      mostrarToast("Erro ao carregar produtos da nuvem.");
+      return;
+    }
+
+    definirStatusSync(true);
+    produtoPorId = new Map();
+    produtos = (data || []).map(row => {
+      const item = montarItem(row);
+      produtoPorId.set(item.id, item);
+      return item;
+    });
+    recalcularStatsCache();
+    renderizar();
+  }
+
+  async function recarregarLogs() {
+    const { data, error } = await sb
+      .from("log_alteracoes")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(300);
+
+    if (error) return;
+    logs = (data || []).map(l => ({
+      id: l.id,
+      dataHora: new Date(l.created_at).toLocaleString("pt-BR"),
+      usuario: formatarUsuarioLog(l.usuario_email),
+      codigo: l.codigo,
+      nome: l.nome,
+      campo: l.campo,
+      de: l.valor_anterior,
+      para: l.valor_novo
+    }));
+    document.getElementById("logCount").textContent = logs.length;
+    if (document.getElementById("logDrawer").classList.contains("open")) renderizarLog();
+  }
+
+  function assinarRealtime() {
+    if (canalRealtime) sb.removeChannel(canalRealtime);
+
+    canalRealtime = sb
+      .channel("estoque-online")
+      .on("postgres_changes", { event: "*", schema: "public", table: "produtos" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const oldId = payload.old?.id;
+          if (!oldId) return;
+          produtoPorId.delete(oldId);
+          produtos = produtos.filter(p => p.id !== oldId);
+          recalcularStatsCache();
+          renderizar();
+          return;
+        }
+        const row = payload.new;
+        if (!row) return;
+        const atualizado = montarItem(row);
+        const jaEmEdicao = Array.from(edicoesEmFoco.keys()).some(k => k.startsWith(atualizado.id + "::"));
+        if (jaEmEdicao) return;
+
+        if (produtoPorId.has(atualizado.id)) {
+          const idx = produtos.findIndex(p => p.id === atualizado.id);
+          if (idx !== -1) produtos[idx] = atualizado;
+        } else {
+          produtos.unshift(atualizado);
+        }
+        produtoPorId.set(atualizado.id, atualizado);
+        recalcularStatsCache();
+        renderizar();
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "log_alteracoes" }, (payload) => {
+        const l = payload.new;
+        if (!l) return;
+        if (logs.some(x => x.id === l.id)) return;
+        logs.unshift({
+          id: l.id,
+          dataHora: new Date(l.created_at).toLocaleString("pt-BR"),
+          usuario: formatarUsuarioLog(l.usuario_email),
+          codigo: l.codigo,
+          nome: l.nome,
+          campo: l.campo,
+          de: l.valor_anterior,
+          para: l.valor_novo
+        });
+        document.getElementById("logCount").textContent = logs.length;
+        if (document.getElementById("logDrawer").classList.contains("open")) renderizarLog();
+      })
+      .subscribe((status) => {
+        definirStatusSync(status === "SUBSCRIBED");
+      });
+  }
+
+  async function salvarItemNaNuvem(item, campo, valorInicial, valorFinal) {
+    const autor = formatarUsuarioLog(usuarioAtual?.email);
+    const payload = {
+      codigo: item.codigo,
+      nome: item.nome,
+      un: item.un,
+      estoque: item.estoque,
+      custo: item.custo,
+      est_cus: item.est_cus,
+      conferido: item.conferido,
+      obs: item.obs,
+      alterado: true,
+      updated_at: new Date().toISOString(),
+      updated_by: autor
+    };
+
+    const { error } = await sb.from("produtos").update(payload).eq("id", item.id);
+    if (error) {
+      definirStatusSync(false);
+      mostrarToast("Erro ao salvar na nuvem!");
+      return;
+    }
+
+    const deStr = valorInicial === "" || valorInicial === undefined || valorInicial === null ? "(vazio)" : String(valorInicial);
+    const paraStr = valorFinal === "" || valorFinal === undefined || valorFinal === null ? "(vazio)" : String(valorFinal);
+
+    await sb.from("log_alteracoes").insert({
+      usuario_email: autor,
+      codigo: item.codigo || "(sem código)",
+      nome: item.nome || "(sem nome)",
+      campo: NOMES_CAMPOS[campo] || campo,
+      valor_anterior: deStr,
+      valor_novo: paraStr
+    });
+
+    definirStatusSync(true);
+    mostrarToast("Salvo na nuvem e registrado no log!");
+  }
+
+  function iniciarEdicaoCampo(id, campo) {
+    const item = produtoPorId.get(id);
+    if (!item) return;
+    const chave = `${id}::${campo}`;
+    if (!edicoesEmFoco.has(chave)) {
+      edicoesEmFoco.set(chave, { item, campo, valorInicial: item[campo] });
+    }
+  }
+
+  function finalizarEdicaoCampo(id, campo, valor) {
+    const item = produtoPorId.get(id);
+    if (!item) return;
+
+    const chave = `${id}::${campo}`;
+    const sessao = edicoesEmFoco.get(chave);
+    const valorInicial = sessao ? sessao.valorInicial : item[campo];
+    edicoesEmFoco.delete(chave);
+
+    aplicarValorLocal(id, campo, valor);
+    const valorFinal = item[campo];
+    if (String(valorInicial ?? "") !== String(valorFinal ?? "")) {
+      salvarItemNaNuvem(item, campo, valorInicial, valorFinal);
+    }
+  }
+
+  function flushEdicoesEmFoco() {
+    if (edicoesEmFoco.size === 0) return;
+    const entries = Array.from(edicoesEmFoco.entries());
+    edicoesEmFoco.clear();
+    entries.forEach(([, sessao]) => {
+      const { item, campo, valorInicial } = sessao;
+      const valorFinal = item[campo];
+      if (String(valorInicial ?? "") !== String(valorFinal ?? "")) {
+        salvarItemNaNuvem(item, campo, valorInicial, valorFinal);
+      }
+    });
+  }
+
+  window.addEventListener("beforeunload", flushEdicoesEmFoco);
+
+  function abrirLog() {
+    flushEdicoesEmFoco();
+    renderizarLog();
+    document.getElementById("drawerOverlay").classList.add("open");
+    document.getElementById("logDrawer").classList.add("open");
+  }
+
+  function fecharLog() {
+    document.getElementById("drawerOverlay").classList.remove("open");
+    document.getElementById("logDrawer").classList.remove("open");
+  }
+
+  function renderizarLog() {
+    const container = document.getElementById("logLista");
+    const termo = normalizar((document.getElementById("buscaLog")?.value || "").trim());
+
+    if (logs.length === 0) {
+      container.innerHTML = `<div class="log-empty">Nenhuma alteração registrada ainda.<br>Edite um campo e saia dele para gravar na nuvem.</div>`;
+      return;
+    }
+
+    const filtrados = termo
+      ? logs.filter(l => normalizar(`${l.dataHora} ${l.usuario} ${l.codigo} ${l.nome} ${l.campo} ${l.de} ${l.para}`).includes(termo))
+      : logs;
+
+    if (filtrados.length === 0) {
+      container.innerHTML = `<div class="log-empty">Nenhum registro encontrado para "<strong>${escapeHtml(document.getElementById("buscaLog").value)}</strong>".</div>`;
+      return;
+    }
+
+    container.innerHTML = filtrados.slice(0, 200).map(l => `
+      <div class="log-item">
+        <div class="log-item-top">
+          <span><strong>${escapeHtml(l.campo)}</strong></span>
+          <span>${escapeHtml(l.dataHora)}</span>
+        </div>
+        <div class="log-user">👤 ${escapeHtml(l.usuario || "desconhecido")}</div>
+        <div class="log-item-prod">[${escapeHtml(l.codigo)}] ${escapeHtml(l.nome)}</div>
+        <div class="log-diff">
+          <span class="val-old">${escapeHtml(l.de)}</span>
+          <span>➔</span>
+          <span class="val-new">${escapeHtml(l.para)}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function exportarLogTXT() {
+    flushEdicoesEmFoco();
+    if (logs.length === 0) return alert("Não há alterações registradas no log para exportar.");
+    const linhas = logs.map(l => `[${l.dataHora}] Usuário: ${l.usuario} | Cód: ${l.codigo} | ${l.nome} | Campo: ${l.campo} | De: "${l.de}" -> Para: "${l.para}"`);
+    const blob = new Blob([linhas.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "log_alteracoes_estoque.txt"; a.click();
+    URL.revokeObjectURL(url);
+    mostrarToast("Arquivo de log baixado!");
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function alterarPageSize(val) {
+    pageSize = Math.max(0, Number(val) || 0);
+    paginaAtual = 1;
+    renderizar();
+  }
+
+  function mudarPagina(delta) {
+    const totalPaginas = pageSize === 0 ? 1 : Math.max(1, Math.ceil(totalFiltradosCache / pageSize));
+    paginaAtual = Math.min(totalPaginas, Math.max(1, paginaAtual + delta));
+    renderizar();
+    document.querySelector(".table-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function renderizarCelula(item, key) {
+    const id = item.id;
+    switch (key) {
+      case "codigo":
+        return `<td><input class="cell-input w-cod" value="${escapeHtml(item.codigo)}" onfocus="iniciarEdicaoCampo('${id}','codigo')" onblur="finalizarEdicaoCampo('${id}','codigo',this.value)" /></td>`;
+      case "nome":
+        return `<td><input class="cell-input" value="${escapeHtml(item.nome)}" onfocus="iniciarEdicaoCampo('${id}','nome')" onblur="finalizarEdicaoCampo('${id}','nome',this.value)" /></td>`;
+      case "un":
+        return `<td><input class="cell-input center" value="${escapeHtml(item.un)}" onfocus="iniciarEdicaoCampo('${id}','un')" onblur="finalizarEdicaoCampo('${id}','un',this.value)" /></td>`;
+      case "estoque":
+        return `<td><input type="number" step="any" class="cell-input num" value="${item.estoque}" onfocus="iniciarEdicaoCampo('${id}','estoque')" oninput="editarCampo('${id}','estoque',this.value)" onblur="finalizarEdicaoCampo('${id}','estoque',this.value)" /></td>`;
+      case "custo":
+        return `<td><input type="number" step="any" class="cell-input num" value="${item.custo}" onfocus="iniciarEdicaoCampo('${id}','custo')" oninput="editarCampo('${id}','custo',this.value)" onblur="finalizarEdicaoCampo('${id}','custo',this.value)" /></td>`;
+      case "est_cus":
+        return `<td class="num" style="font-weight:600; padding-right:14px;" data-estcus="${id}">${formatarMoeda(item.est_cus)}</td>`;
+      case "conferido":
+        return `
+          <td>
+            <select class="cell-input ${item.conferido === 'OK' ? 'badge-ok' : 'badge-pend'}" onfocus="iniciarEdicaoCampo('${id}','conferido')" onchange="editarCampo('${id}','conferido',this.value); finalizarEdicaoCampo('${id}','conferido',this.value)">
+              <option value="OK" ${item.conferido === 'OK' ? 'selected' : ''}>OK</option>
+              <option value="SEM CONFERENCIA" ${item.conferido === 'SEM CONFERENCIA' ? 'selected' : ''}>SEM CONFERENCIA</option>
+            </select>
+          </td>
+        `;
+      case "obs":
+        return `<td><input class="cell-input" value="${escapeHtml(item.obs)}" placeholder="Observação..." onfocus="iniciarEdicaoCampo('${id}','obs')" onblur="finalizarEdicaoCampo('${id}','obs',this.value)" /></td>`;
+      default:
+        return "<td></td>";
+    }
+  }
+
+  function renderizar() {
+    const termo = normalizar(document.getElementById("busca").value.trim());
+    const statusFiltro = document.getElementById("filtroStatus").value;
+    const corpo = document.getElementById("tabelaCorpo");
+
+    const filtrados = [];
+    for (let i = 0; i < produtos.length; i++) {
+      const item = produtos[i];
+      if (statusFiltro === "ALTERADOS") {
+        if (!item.alterado) continue;
+      } else if (statusFiltro !== "TODOS" && item.conferido !== statusFiltro) {
+        continue;
+      }
+      if (termo && !item._busca.includes(termo)) continue;
+      filtrados.push(item);
+    }
+
+    totalFiltradosCache = filtrados.length;
+    const totalPaginas = pageSize === 0 ? 1 : Math.max(1, Math.ceil(totalFiltradosCache / pageSize));
+    if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+    const inicio = pageSize === 0 ? 0 : (paginaAtual - 1) * pageSize;
+    const fim = pageSize === 0 ? filtrados.length : Math.min(filtrados.length, inicio + pageSize);
+    const fatia = filtrados.slice(inicio, fim);
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < fatia.length; i++) {
+      const item = fatia[i];
+      const tr = document.createElement("tr");
+      tr.dataset.id = item.id;
+      const classes = [];
+      if (item.conferido === "OK") classes.push("ok-row");
+      if (item.alterado) classes.push("edited-row");
+      tr.className = classes.join(" ");
+      tr.innerHTML = ordemColunas.map(key => renderizarCelula(item, key)).join("");
+      frag.appendChild(tr);
+    }
+
+    corpo.replaceChildren(frag);
+
+    document.getElementById("pagerInfo").textContent = totalFiltradosCache === 0
+      ? "Nenhum item encontrado"
+      : `Mostrando ${inicio + 1}–${fim} de ${totalFiltradosCache} filtrados (página ${paginaAtual}/${totalPaginas})`;
+    document.getElementById("btnPrevPage").disabled = paginaAtual <= 1;
+    document.getElementById("btnNextPage").disabled = paginaAtual >= totalPaginas;
+
+    atualizarEstatisticas(totalFiltradosCache);
+  }
+
+  function aplicarValorLocal(id, campo, valor) {
+    const item = produtoPorId.get(id);
+    if (!item) return;
+
+    const valorAntigo = item[campo];
+    if (campo === "estoque" || campo === "custo") {
+      const num = parseFloat(valor);
+      const valorNovo = isNaN(num) ? 0 : num;
+      if (valorAntigo === valorNovo) return;
+      const antigoEstCus = Number(item.est_cus) || 0;
+      item[campo] = valorNovo;
+      item.est_cus = Number((item.estoque * item.custo).toFixed(6));
+      statsCache.somaValor += (item.est_cus - antigoEstCus);
+
+      const celTotal = document.querySelector(`[data-estcus="${id}"]`);
+      if (celTotal) celTotal.textContent = formatarMoeda(item.est_cus);
+    } else {
+      const valorNovo = valor.trim();
+      if (String(valorAntigo ?? "") === valorNovo) return;
+      if (campo === "conferido") {
+        if (valorAntigo === "OK" && valorNovo !== "OK") statsCache.totalOk--;
+        if (valorAntigo !== "OK" && valorNovo === "OK") statsCache.totalOk++;
+        statsCache.totalSem = statsCache.totalItens - statsCache.totalOk;
+      }
+      item[campo] = valorNovo;
+    }
+
+    if (!item.alterado) {
+      item.alterado = true;
+      statsCache.totalAlterados++;
+    }
+    item._busca = normalizar(`${item.codigo} ${item.nome} ${item.obs} ${item.conferido}`);
+    atualizarEstatisticas();
+
+    if (campo === "conferido" || document.getElementById("filtroStatus").value === "ALTERADOS") {
+      renderizar();
+    } else {
+      const tr = document.querySelector(`tr[data-id="${id}"]`);
+      if (tr) tr.classList.add("edited-row");
+    }
+  }
+
+  function editarCampo(id, campo, valor) {
+    iniciarEdicaoCampo(id, campo);
+    aplicarValorLocal(id, campo, valor);
+  }
+
+  function atualizarEstatisticas(qtdExibida) {
+    const { totalItens, totalOk, totalSem, totalAlterados, somaValor } = statsCache;
+    const exibindo = typeof qtdExibida === "number" ? qtdExibida : totalFiltradosCache;
+
+    document.getElementById("statsBar").innerHTML = `
+      <span>Filtrados: <strong>${exibindo}</strong> de <strong>${totalItens}</strong></span>
+      <span>Conferidos (OK): <strong style="color:#15803d">${totalOk}</strong></span>
+      <span>Sem conferência: <strong style="color:#b45309">${totalSem}</strong></span>
+      <span>Itens alterados: <strong style="color:#6d28d9">${totalAlterados}</strong></span>
+      <span>Total Est+Cus: <strong>R$ ${formatarMoeda(somaValor)}</strong></span>
+    `;
+  }
+
+  function limparBusca() {
+    document.getElementById("busca").value = "";
+    document.getElementById("filtroStatus").value = "TODOS";
+    paginaAtual = 1;
+    renderizar();
+    document.getElementById("busca").focus();
+  }
+
+  async function adicionarProduto() {
+    const autor = formatarUsuarioLog(usuarioAtual?.email);
+    const novoPayload = {
+      codigo: "", nome: "NOVO PRODUTO", un: "UN", estoque: 0, custo: 0,
+      est_cus: 0, conferido: "SEM CONFERENCIA", obs: "", alterado: true,
+      updated_by: autor
+    };
+
+    const { data, error } = await sb.from("produtos").insert(novoPayload).select().single();
+    if (error) {
+      mostrarToast("Erro ao criar produto na nuvem.");
+      return;
+    }
+
+    await sb.from("log_alteracoes").insert({
+      usuario_email: autor,
+      codigo: "(sem código)",
+      nome: "NOVO PRODUTO",
+      campo: "Novo Produto",
+      valor_anterior: "-",
+      valor_novo: "Item criado na tabela"
+    });
+
+    const item = montarItem(data);
+    produtos.unshift(item);
+    produtoPorId.set(item.id, item);
+    recalcularStatsCache();
+    limparBusca();
+    mostrarToast("Novo produto salvo na nuvem!");
+  }
+
+  function baixarJSON() {
+    flushEdicoesEmFoco();
+    const limpos = produtos.map(({ _busca, ...resto }) => resto);
+    const blob = new Blob([JSON.stringify(limpos, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "produtos_atualizado.json"; a.click();
+    URL.revokeObjectURL(url);
+    mostrarToast("Arquivo JSON baixado!");
+  }
+
+  function exportarExcel() {
+    flushEdicoesEmFoco();
+    if (typeof XLSX === "undefined") return alert("A biblioteca de Excel não pôde ser carregada.");
+    const linhas = [
+      ["PESQUISA:", "", "", "", "", "", "", "", ""],
+      ["Código", "Nome", "UN", "Estoque", "Custo", "Est+Cus", "CONFERIDO", "OBS", "ALTERADO"]
+    ];
+    for (let i = 0; i < produtos.length; i++) {
+      const p = produtos[i];
+      const codNum = Number(p.codigo);
+      linhas.push([
+        !isNaN(codNum) && p.codigo !== "" ? codNum : p.codigo,
+        p.nome, p.un, Number(p.estoque) || 0, Number(p.custo) || 0,
+        Number((Number(p.estoque) * Number(p.custo)).toFixed(6)) || 0,
+        p.conferido, p.obs, p.alterado ? "SIM" : ""
+      ]);
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(linhas), "Produtos1");
+
+    if (logs.length > 0) {
+      const linhasLog = [["Data/Hora", "Usuário", "Código", "Produto", "Campo Alterado", "Valor Anterior", "Novo Valor"]];
+      for (let i = 0; i < logs.length; i++) {
+        const l = logs[i];
+        linhasLog.push([l.dataHora, l.usuario, l.codigo, l.nome, l.campo, l.de, l.para]);
+      }
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(linhasLog), "Log_Alteracoes");
+    }
+    XLSX.writeFile(wb, "PRODUTOS_ATUALIZADO.xlsx");
+    mostrarToast("Planilha Excel exportada com aba de Log!");
+  }
+
+  document.getElementById("importarArquivo").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!confirm("Os itens do arquivo serão adicionados à tabela online no Supabase. Continuar?")) {
+      e.target.value = "";
+      return;
+    }
+
+    const autor = formatarUsuarioLog(usuarioAtual?.email);
+
+    const enviarLote = async (lista) => {
+      mostrarToast(`Enviando ${lista.length} itens para a nuvem...`);
+      const chunkSize = 200;
+      for (let i = 0; i < lista.length; i += chunkSize) {
+        const chunk = lista.slice(i, i + chunkSize);
+        const { error } = await sb.from("produtos").insert(chunk);
+        if (error) {
+          alert("Erro ao importar lote: " + error.message);
+          return;
+        }
+      }
+      await carregarProdutosRemotos();
+      mostrarToast(`${lista.length} itens importados na nuvem!`);
+    };
+
+    if (file.name.endsWith(".json")) {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const dados = JSON.parse(evt.target.result);
+          if (Array.isArray(dados)) {
+            const lista = dados.map(d => {
+              const est = parseFloat(d.estoque) || 0;
+              const cus = parseFloat(d.custo) || 0;
+              return {
+                codigo: String(d.codigo ?? "").trim(),
+                nome: String(d.nome ?? "").trim(),
+                un: String(d.un ?? "UN").trim(),
+                estoque: est, custo: cus, est_cus: Number((est * cus).toFixed(6)),
+                conferido: String(d.conferido ?? "SEM CONFERENCIA").trim() || "SEM CONFERENCIA",
+                obs: String(d.obs ?? "").trim(),
+                alterado: Boolean(d._alterado || d.alterado),
+                updated_by: autor
+              };
+            });
+            enviarLote(lista);
+          }
+        } catch (err) { alert("Erro ao ler o arquivo JSON."); }
+      };
+      reader.readAsText(file, "UTF-8");
+    } else {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const wb = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true });
+        let startIdx = rows.findIndex(r => r && String(r[0]).trim() === "Código");
+        if (startIdx === -1) startIdx = 0;
+
+        const lista = [];
+        for (let i = startIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || (!r[0] && !r[1])) continue;
+          const est = parseFloat(r[3]) || 0;
+          const cus = parseFloat(r[4]) || 0;
+          lista.push({
+            codigo: String(r[0] ?? "").trim(),
+            nome: String(r[1] ?? "").trim(),
+            un: String(r[2] ?? "UN").trim(),
+            estoque: est, custo: cus, est_cus: Number((est * cus).toFixed(6)),
+            conferido: String(r[6] ?? "SEM CONFERENCIA").trim() || "SEM CONFERENCIA",
+            obs: String(r[7] ?? "").trim(),
+            alterado: String(r[8] ?? "").trim().toUpperCase() === "SIM",
+            updated_by: autor
+          });
+        }
+        if (lista.length > 0) enviarLote(lista);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    e.target.value = "";
+  });
+
+  function formatarMoeda(v) {
+    return (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  document.getElementById("busca").addEventListener("input", function() {
+    clearTimeout(buscaTimer);
+    buscaTimer = setTimeout(() => { paginaAtual = 1; renderizar(); }, 140);
+  });
+  document.getElementById("filtroStatus").addEventListener("change", () => { paginaAtual = 1; renderizar(); });
+
+  (async function bootstrap() {
+    carregarConfigLayout();
+    construirEstruturaTabela();
+    const { data } = await sb.auth.getSession();
+    if (data?.session?.user) {
+      usuarioAtual = data.session.user;
+      iniciarSessao();
+    }
+  })();
+</script>
+
+</body>
+</html>
