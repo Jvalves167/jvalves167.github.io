@@ -1180,7 +1180,6 @@
     flushEdicoesEmFoco();
     if (typeof XLSX === "undefined") return alert("A biblioteca de Excel não pôde ser carregada.");
     const linhas = [
-      ["PESQUISA:", "", "", "", "", "", "", "", ""],
       ["Código", "Nome", "UN", "Estoque", "Custo", "Est+Cus", "CONFERIDO", "OBS", "ALTERADO"]
     ];
     for (let i = 0; i < produtos.length; i++) {
