@@ -757,7 +757,7 @@
       .from("log_alteracoes")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(300);
+      .limit(999);
 
     if (error) return;
     logs = (data || []).map(l => ({
