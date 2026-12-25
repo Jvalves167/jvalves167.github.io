@@ -29,8 +29,8 @@
       user-select: none !important;
       -webkit-user-select: none !important;
     }
-    body.pseudo-fullscreen header { padding: 8px 14px; }
-    body.pseudo-fullscreen main { max-width: none; margin: 8px auto 16px; padding: 0 10px; }
+    body.pseudo-fullscreen header { padding: 8px 14px 16px; }
+    body.pseudo-fullscreen main { max-width: none; margin: 18px auto 16px; padding: 0 10px; }
 
     /* Tela de Login */
     .auth-overlay {
@@ -61,16 +61,18 @@
     header {
       position: sticky; top: 0; z-index: 20;
       background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 12px 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      padding: 10px 20px 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
+    header.collapsed .header-collapsible { display: none; }
+    header.collapsed { padding: 6px 20px 15px; }
     .top-bar {
       max-width: 1480px; margin: 0 auto;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; justify-content: space-between;
     }
     body.pseudo-fullscreen .top-bar,
     body.pseudo-fullscreen .stats { max-width: none; }
     .search-group {
-      display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 280px;
+      display: flex; flex-wrap: nowrap; gap: 6px; flex: 1 1 auto; min-width: 0; align-items: center;
     }
     input[type="text"], input[type="password"], select {
       padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
@@ -79,12 +81,17 @@
     input[type="text"]:focus, input[type="password"]:focus, select:focus {
       border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.15);
     }
-    #busca { flex: 1; min-width: 220px; font-weight: 500; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #busca { flex: 1 1 220px; min-width: 110px; font-weight: 500; }
+    #filtroStatus,
+    .search-group button,
+    .actions button { flex-shrink: 0; }
+    #filtroStatus { max-width: 210px; }
+
+    .actions { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; flex-shrink: 0; }
     button, .file-label {
       padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px;
       font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -93,23 +100,26 @@
     .btn-success:hover:not(:disabled) { background: #166534; }
     .btn-outline { background: #f9fafb; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover:not(:disabled) { background: #e5e7eb; }
+    .btn-outline.active-mode { background: #eff6ff; color: var(--primary); border-color: #93c5fd; }
     .btn-log { background: #f5f3ff; color: var(--purple); border: 1px solid #ddd6fe; }
     .btn-log:hover:not(:disabled) { background: #ede9fe; }
     .btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
     .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-collapse {
+      position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
+      padding: 0; width: 44px; height: 24px; min-width: 0;
+      border-radius: 999px; font-size: 12px; line-height: 1;
+      justify-content: center; z-index: 25;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
     input[type="file"] { display: none; }
 
     .log-badge {
       background: var(--purple); color: #fff; border-radius: 999px;
       padding: 1px 7px; font-size: 11px; font-weight: 700;
     }
-    .user-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 10px; border-radius: 999px; background: #eff6ff;
-      color: #1e40af; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 600;
-    }
     .sync-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block;
+      width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; flex-shrink: 0;
     }
     .sync-dot.offline { background: #ef4444; }
 
@@ -119,11 +129,12 @@
     }
     .stats strong { color: var(--text); }
 
-    main { max-width: 1480px; margin: 16px auto 40px; padding: 0 20px; }
+    main { max-width: 1480px; margin: 22px auto 40px; padding: 0 20px; }
     .pager {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
       margin-bottom: 10px; font-size: 13px; color: var(--muted);
     }
+    .pager-bottom { margin-top: 12px; margin-bottom: 0; }
     .pager-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .table-wrap {
@@ -141,7 +152,7 @@
       position: relative;
       background: #f8fafc;
       text-align: left;
-      padding: 11px 14px 11px 12px;
+      padding: 11px 18px 11px 12px;
       border-bottom: 2px solid var(--border);
       border-right: 1px solid var(--border);
       color: #374151;
@@ -150,10 +161,14 @@
       -webkit-user-select: none;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
     }
+    th:hover { background: #eff6ff; color: var(--primary); }
     th:last-child { border-right: none; }
     th.num { text-align: right; }
     th.center { text-align: center; }
+    .sort-arrow { font-size: 10px; margin-left: 5px; opacity: 0.45; }
+    th.sort-active .sort-arrow { opacity: 1; color: var(--primary); }
 
     .col-resizer {
       position: absolute; top: 0; right: -8px; width: 18px; height: 100%;
@@ -173,24 +188,56 @@
       overflow: hidden;
     }
     td:last-child { border-right: none; }
+    td.cod-cell { position: relative; padding-left: 16px; }
+
+    .user-dots {
+      display: inline-flex; flex-direction: column; gap: 2px;
+      position: absolute; left: 2px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; z-index: 2; padding: 2px;
+    }
+    .user-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
 
     tr:hover td { background: #f9fafb; }
     tr.ok-row td { background: #f0fdf4; }
     tr.ok-row:hover td { background: #dcfce7; }
     tr.edited-row td:first-child { box-shadow: inset 4px 0 0 var(--purple); }
+    tr.just-changed td {
+      background: #dbeafe !important;
+      transition: background 0.35s ease;
+    }
+    tr.just-changed td:first-child { box-shadow: inset 4px 0 0 var(--primary); }
 
     .cell-input {
       width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px;
       background: transparent; font-size: 13.5px; color: var(--text);
     }
-    .cell-input:hover { border-color: #cbd5e1; background: #fff; }
-    .cell-input:focus { border-color: var(--primary); background: #fff; outline: none; }
+    .cell-input:hover:not([readonly]) { border-color: #cbd5e1; background: #fff; }
+    .cell-input:focus:not([readonly]) { border-color: var(--primary); background: #fff; outline: none; }
+    .cell-input.code-locked {
+      color: #334155; cursor: default; font-variant-numeric: tabular-nums;
+    }
+    .cell-input.code-locked:focus { outline: none; border-color: transparent; background: transparent; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .center { text-align: center; }
     .w-cod { font-weight: 700; }
 
-    .badge-ok { color: var(--success); font-weight: 700; }
-    .badge-pend { color: var(--warning); font-weight: 600; }
+    .status-toggle {
+      width: 100%; justify-content: center; padding: 6px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .status-toggle.is-ok {
+      background: #dcfce7; color: #166534; border-color: #86efac;
+    }
+    .status-toggle.is-ok:hover { background: #bbf7d0; }
+    .status-toggle.is-pend {
+      background: #fef3c7; color: #92400e; border-color: #fcd34d;
+    }
+    .status-toggle.is-pend:hover { background: #fde68a; }
+
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff;
       padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0;
@@ -208,6 +255,7 @@
       background: var(--card); box-shadow: -4px 0 24px rgba(0,0,0,0.15);
       z-index: 50; display: flex; flex-direction: column; transition: right 0.25s ease;
     }
+    .drawer.menu-drawer { max-width: 320px; right: -340px; }
     .drawer.open { right: 0; }
     .drawer-header {
       padding: 16px 20px; border-bottom: 1px solid var(--border);
@@ -225,6 +273,25 @@
     .drawer-body {
       flex: 1; overflow-y: auto; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px;
     }
+
+    .menu-section {
+      display: flex; flex-direction: column; gap: 8px;
+      padding-bottom: 14px; border-bottom: 1px solid #e5e7eb;
+    }
+    .menu-section:last-child { border-bottom: none; padding-bottom: 0; }
+    .menu-section-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin-bottom: 2px;
+    }
+    .menu-item-btn {
+      width: 100%; justify-content: flex-start; padding: 10px 12px; font-size: 13.5px;
+    }
+    .menu-user-box {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+      font-size: 13px; font-weight: 600; color: #1e40af;
+    }
+
     .log-item {
       border: 1px solid var(--border); border-left: 4px solid var(--purple);
       border-radius: 8px; padding: 10px 12px; background: #fafafa; font-size: 13px;
@@ -234,9 +301,11 @@
       font-size: 11.5px; color: var(--muted); margin-bottom: 4px; gap: 8px;
     }
     .log-user {
-      display: inline-block; background: #ede9fe; color: #5b21b6;
-      padding: 1px 6px; border-radius: 4px; font-weight: 600; font-size: 11px; margin-bottom: 4px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ede9fe; color: #5b21b6;
+      padding: 1px 7px; border-radius: 4px; font-weight: 600; font-size: 11px; margin-bottom: 4px;
     }
+    .log-user-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .log-item-prod { font-weight: 700; color: var(--text); margin-bottom: 4px; }
     .log-diff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
     .val-old { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; text-decoration: line-through; }
@@ -248,6 +317,7 @@
       z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-overlay.open { display: flex; }
+    #dialogModalOverlay { z-index: 80; }
     .modal {
       background: var(--card); border-radius: 12px; border: 1px solid var(--border);
       width: 100%; max-width: 520px; max-height: 88dvh;
@@ -259,6 +329,7 @@
     }
     .modal-header h2 { margin: 0; font-size: 16px; }
     .modal-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .dialog-message { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); white-space: pre-line; }
     .layout-row {
       border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
       background: #fafafa; display: flex; flex-direction: column; gap: 8px;
@@ -275,10 +346,20 @@
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; background: #f8fafc;
     }
 
+    @media (max-width: 900px) {
+      .top-bar { flex-wrap: wrap; }
+      .search-group { flex-wrap: wrap; flex: 1 1 100%; }
+      #busca { flex: 1 1 100%; min-width: 0; }
+      #filtroStatus { flex: 1 1 160px; max-width: none; }
+      .actions { width: 100%; justify-content: flex-end; }
+    }
+
     @media (max-width: 640px) {
-      header { padding: 10px 12px; }
-      main { padding: 0 10px; margin: 10px auto 32px; }
+      header { padding: 10px 12px 18px; }
+      header.collapsed { padding: 6px 12px 15px; }
+      main { padding: 0 10px; margin: 18px auto 32px; }
       button, .file-label { padding: 8px 11px; font-size: 12.5px; }
+      .btn-collapse { padding: 0; width: 44px; height: 24px; }
     }
   </style>
 </head>
@@ -304,49 +385,39 @@
   </div>
 </div>
 
-<header>
+<header id="mainHeader">
   <div class="top-bar">
-    <div class="search-group">
-      <input type="text" id="busca" placeholder="🔍 Buscar por código (ex: 1571), nome ou observação..." />
+    <div class="search-group header-collapsible">
+      <input type="text" id="busca" placeholder="🔍 Buscar código, nome ou obs... (Enter vai p/ tabela, Esc limpa)" />
       <select id="filtroStatus">
         <option value="TODOS">Todos os status</option>
+        <option value="PENDENTES">Pendentes da rodada</option>
         <option value="OK">Somente OK</option>
         <option value="SEM CONFERENCIA">Somente SEM CONFERENCIA</option>
         <option value="ALTERADOS">Somente Alterados</option>
+        <option value="MEUS">Meus alterados</option>
       </select>
       <button class="btn-outline" onclick="limparBusca()">Limpar</button>
     </div>
 
     <div class="actions">
-      <span class="user-pill" id="userPill" title="Status de sincronização">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="userLabel">Conectando...</span>
-      </span>
-      <button class="btn-outline" onclick="abrirLayoutModal()">📐 Layout</button>
-      <button class="btn-outline" id="btnFullscreen" onclick="alternarTelaCheia()">⛶ Tela cheia</button>
-      <button class="btn-log" onclick="abrirLog()">
+      <button class="btn-log header-collapsible" onclick="abrirLog()">
         📜 Log <span class="log-badge" id="logCount">0</span>
       </button>
-      <button class="btn-outline" onclick="adicionarProduto()">+ Novo</button>
-      <label class="file-label btn-outline" title="Enviar itens de um JSON ou Excel para o banco online">
-        📂 Importar p/ Nuvem
-        <input type="file" id="importarArquivo" accept=".json,.xlsx,.xls" />
-      </label>
-      <button class="btn-outline" onclick="baixarJSON()">💾 JSON</button>
-      <button class="btn-success" onclick="exportarExcel()">📊 Excel</button>
-      <button class="btn-danger" onclick="sair()">Sair</button>
+      <button class="btn-outline header-collapsible" onclick="abrirMenu()" title="Abrir menu de ações">☰ Menu</button>
     </div>
   </div>
-  <div class="stats" id="statsBar"></div>
+  <div class="stats header-collapsible" id="statsBar"></div>
+  <button type="button" class="btn-outline btn-collapse" id="btnToggleHeader" onclick="alternarCabecalho()" title="Esconder/mostrar cabeçalho" aria-expanded="true">▾</button>
 </header>
 
 <main>
   <div class="pager">
-    <div id="pagerInfo"></div>
+    <div class="pagerInfo"></div>
     <div class="pager-controls">
       <label style="display:inline-flex;align-items:center;gap:6px;">
         Por página:
-        <select id="pageSize" onchange="alterarPageSize(this.value)">
+        <select class="pageSizeSelect" onchange="alterarPageSize(this.value)">
           <option value="50" selected>50</option>
           <option value="100">100</option>
           <option value="250">250</option>
@@ -354,25 +425,60 @@
           <option value="0">Todos</option>
         </select>
       </label>
-      <button class="btn-outline" id="btnPrevPage" onclick="mudarPagina(-1)">← Anterior</button>
-      <button class="btn-outline" id="btnNextPage" onclick="mudarPagina(1)">Próxima →</button>
+      <button class="btn-outline btnPrevPage" onclick="mudarPagina(-1)">← Anterior</button>
+      <button class="btn-outline btnNextPage" onclick="mudarPagina(1)">Próxima →</button>
     </div>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" id="tableWrap">
     <table id="tabelaProdutos">
       <colgroup id="tabelaColgroup"></colgroup>
       <thead id="tabelaCabecalho"></thead>
       <tbody id="tabelaCorpo"></tbody>
     </table>
   </div>
+
+  <div class="pager pager-bottom">
+    <div class="pagerInfo"></div>
+    <div class="pager-controls">
+      <label style="display:inline-flex;align-items:center;gap:6px;">
+        Por página:
+        <select class="pageSizeSelect" onchange="alterarPageSize(this.value)">
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="250">250</option>
+          <option value="500">500</option>
+          <option value="0">Todos</option>
+        </select>
+      </label>
+      <button class="btn-outline btnPrevPage" onclick="mudarPagina(-1)">← Anterior</button>
+      <button class="btn-outline btnNextPage" onclick="mudarPagina(1)">Próxima →</button>
+    </div>
+  </div>
 </main>
 
-<!-- Modal de Ordem e Largura das Colunas -->
+<!-- Modal próprio de Alerta / Confirmação -->
+<div class="modal-overlay" id="dialogModalOverlay" onclick="fecharDialogOverlay(event)">
+  <div class="modal" style="max-width:410px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="dialogTitle">Aviso</h2>
+      <button type="button" class="btn-outline" id="dialogCloseBtn" onclick="resolverDialog(false)">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="dialog-message" id="dialogMessage"></p>
+    </div>
+    <div class="modal-footer" style="justify-content:flex-end;">
+      <button type="button" class="btn-outline" id="dialogCancelBtn" onclick="resolverDialog(false)">Cancelar</button>
+      <button type="button" class="btn-primary" id="dialogConfirmBtn" onclick="resolverDialog(true)">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Ordem, Largura e Modo Foco das Colunas -->
 <div class="modal-overlay" id="layoutModalOverlay" onclick="fecharLayoutModal(event)">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h2>📐 Ordem e Distância das Colunas</h2>
+      <h2>📐 Ordem, Largura e Modo Foco</h2>
       <button class="btn-outline" onclick="fecharLayoutModal()">✕ Fechar</button>
     </div>
     <div class="modal-body" id="layoutLista"></div>
@@ -383,8 +489,81 @@
   </div>
 </div>
 
+<!-- Modal para Alterar Senha -->
+<div class="modal-overlay" id="senhaModalOverlay" onclick="fecharModalSenha(event)">
+  <div class="modal" style="max-width:390px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>🔑 Alterar Minha Senha</h2>
+      <button class="btn-outline" onclick="fecharModalSenha()">✕</button>
+    </div>
+    <form onsubmit="salvarNovaSenha(event)">
+      <div class="modal-body">
+        <div class="auth-field">
+          <label for="senhaAtual">Senha atual</label>
+          <input type="password" id="senhaAtual" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div class="auth-field">
+          <label for="novaSenha1">Nova senha (mín. 6 caracteres)</label>
+          <input type="password" id="novaSenha1" required minlength="6" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+        <div class="auth-field">
+          <label for="novaSenha2">Confirmar nova senha</label>
+          <input type="password" id="novaSenha2" required minlength="6" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-outline" onclick="fecharModalSenha()">Cancelar</button>
+        <button type="submit" class="btn-primary" id="btnSalvarSenha">Salvar senha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Overlay compartilhado dos drawers -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="fecharDrawers()"></div>
+
+<!-- Menu Lateral (☰ Menu) -->
+<aside class="drawer menu-drawer" id="menuDrawer">
+  <div class="drawer-header">
+    <h2>☰ Menu</h2>
+    <button class="btn-outline" onclick="fecharMenu()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="menu-section">
+      <div class="menu-section-title">Conta</div>
+      <div class="menu-user-box">
+        <span class="sync-dot" id="menuSyncDot"></span>
+        <span id="menuUserLabel">Conectando...</span>
+      </div>
+      <button type="button" class="btn-outline menu-item-btn" onclick="fecharMenu(); abrirModalSenha();">🔑 Alterar senha</button>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-title">Visualização</div>
+      <button type="button" class="btn-outline menu-item-btn" id="btnModoFoco" onclick="alternarModoFoco()" title="Usa as colunas escolhidas no Layout para o Modo Foco">🎯 Foco</button>
+      <button type="button" class="btn-outline menu-item-btn" onclick="fecharMenu(); abrirLayoutModal();">📐 Layout</button>
+      <button type="button" class="btn-outline menu-item-btn" id="btnFullscreen" onclick="alternarTelaCheia()">⛶ Tela cheia</button>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-title">Dados</div>
+      <button type="button" class="btn-outline menu-item-btn" id="btnNovoProduto" onclick="fecharMenu(); adicionarProduto();">+ Novo produto</button>
+      <label class="file-label btn-outline menu-item-btn" id="labelImportar" title="Enviar itens de um JSON ou Excel para o banco online">
+        📂 Importar p/ Nuvem
+        <input type="file" id="importarArquivo" accept=".json,.xlsx,.xls" />
+      </label>
+      <button type="button" class="btn-outline menu-item-btn" onclick="fecharMenu(); baixarJSON();">💾 Baixar JSON</button>
+      <button type="button" class="btn-success menu-item-btn" onclick="fecharMenu(); exportarExcel();">📊 Exportar Excel</button>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-title">Sessão</div>
+      <button type="button" class="btn-danger menu-item-btn" onclick="fecharMenu(); sair();">🚪 Sair</button>
+    </div>
+  </div>
+</aside>
+
 <!-- Painel Lateral de Log -->
-<div class="drawer-overlay" id="drawerOverlay" onclick="fecharLog()"></div>
 <aside class="drawer" id="logDrawer">
   <div class="drawer-header">
     <h2>📜 Histórico da Equipe</h2>
@@ -410,12 +589,19 @@
   const SUPABASE_URL = "https://oqtvdwldzjfnrmpqgapo.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_dxWmvl53U3_2BMjnk0v-jw_2fk_ga40";
   const DOMINIO_EQUIPE = "equipe.local";
+  const ADMIN_EMAIL = "admin@admin.com";
+  const INATIVIDADE_MS = 20 * 60 * 1000; // 20 minutos
+  const POLLING_MS = 30 * 1000;          // 30 segundos
+  const LAST_ACTIVITY_KEY = "produtos_last_activity_v1";
   // =================================
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const COL_WIDTHS_KEY = "produtos_col_widths_v1";
   const COL_ORDER_KEY = "produtos_col_order_v1";
+  const FOCO_MODE_KEY = "produtos_modo_foco_v1";
+  const FOCO_COLS_KEY = "produtos_foco_cols_v1";
+  const HEADER_COLLAPSED_KEY = "produtos_header_collapsed_v1";
 
   const COLUNAS_DEF = [
     { key: "codigo", label: "Código", width: 105, align: "left" },
@@ -424,7 +610,7 @@
     { key: "estoque", label: "Estoque", width: 115, align: "right" },
     { key: "custo", label: "Custo", width: 115, align: "right" },
     { key: "est_cus", label: "Est+Cus", width: 125, align: "right" },
-    { key: "conferido", label: "Conferido", width: 185, align: "left" },
+    { key: "conferido", label: "Conferido", width: 140, align: "center" },
     { key: "obs", label: "OBS", width: 220, align: "left" }
   ];
 
@@ -433,11 +619,23 @@
     custo: "Custo", conferido: "Conferido", obs: "OBS", novo: "Novo Produto"
   };
 
+  const PALETA_CORES = ["#2563eb", "#16a34a", "#9333ea", "#ea580c", "#dc2626", "#0891b2", "#ca8a04", "#db2777"];
+
   let usuarioAtual = null;
   let canalRealtime = null;
+  let timerInatividade = null;
+  let timerPolling = null;
+  let ultimoSyncIso = null;
   let ordemColunas = COLUNAS_DEF.map(c => c.key);
   let largurasColunas = Object.fromEntries(COLUNAS_DEF.map(c => [c.key, c.width]));
+  let modoFoco = localStorage.getItem(FOCO_MODE_KEY) === "1";
+  let colunasOcultasFoco = new Set(["un", "custo", "est_cus"]);
+
+  let sortCol = "codigo";
+  let sortDir = "asc";
+
   const edicoesEmFoco = new Map();
+  const mudadosAgora = new Map();
 
   let produtos = [];
   let produtoPorId = new Map();
@@ -447,6 +645,126 @@
   let paginaAtual = 1;
   let pageSize = 50;
   let totalFiltradosCache = 0;
+
+  let dialogResolver = null;
+
+  // === DIÁLOGOS PRÓPRIOS (SEM alert / confirm DO NAVEGADOR) ===
+  function abrirDialog({ titulo = "Aviso", mensagem = "", modoConfirmacao = false, textoConfirmar = "OK", textoCancelar = "Cancelar", perigoso = false }) {
+    return new Promise((resolve) => {
+      if (dialogResolver) {
+        const prev = dialogResolver;
+        dialogResolver = null;
+        prev(false);
+      }
+      dialogResolver = resolve;
+      document.getElementById("dialogTitle").textContent = titulo;
+      document.getElementById("dialogMessage").textContent = mensagem;
+
+      const btnCancel = document.getElementById("dialogCancelBtn");
+      const btnConfirm = document.getElementById("dialogConfirmBtn");
+      btnCancel.style.display = modoConfirmacao ? "inline-flex" : "none";
+      btnCancel.textContent = textoCancelar;
+      btnConfirm.textContent = textoConfirmar;
+      btnConfirm.className = perigoso ? "btn-danger" : "btn-primary";
+
+      document.getElementById("dialogModalOverlay").classList.add("open");
+      btnConfirm.focus();
+    });
+  }
+
+  function resolverDialog(resultado) {
+    const overlay = document.getElementById("dialogModalOverlay");
+    overlay.classList.remove("open");
+    const resolve = dialogResolver;
+    dialogResolver = null;
+    if (resolve) resolve(Boolean(resultado));
+  }
+
+  function fecharDialogOverlay(event) {
+    if (event && event.target !== event.currentTarget) return;
+    resolverDialog(false);
+  }
+
+  function mostrarAlerta(mensagem, titulo = "Aviso") {
+    return abrirDialog({ titulo, mensagem, modoConfirmacao: false, textoConfirmar: "Entendi" });
+  }
+
+  function mostrarConfirmacao(mensagem, { titulo = "Confirmar ação", textoConfirmar = "Confirmar", textoCancelar = "Cancelar", perigoso = false } = {}) {
+    return abrirDialog({ titulo, mensagem, modoConfirmacao: true, textoConfirmar, textoCancelar, perigoso });
+  }
+
+  function ehAdmin() {
+    return (usuarioAtual?.email || "").toLowerCase() === ADMIN_EMAIL;
+  }
+
+  function haModalAberto() {
+    return (
+      document.getElementById("senhaModalOverlay").classList.contains("open") ||
+      document.getElementById("layoutModalOverlay").classList.contains("open") ||
+      document.getElementById("dialogModalOverlay").classList.contains("open")
+    );
+  }
+
+  function normalizarCodigoInteiro(val) {
+    const digitos = String(val ?? "").replace(/\D+/g, "");
+    if (!digitos) return "";
+    const num = parseInt(digitos, 10);
+    return Number.isSafeInteger(num) && num >= 0 ? String(num) : digitos;
+  }
+
+  function obterProximoCodigoInteiro() {
+    let maior = 0;
+    for (let i = 0; i < produtos.length; i++) {
+      const codNorm = normalizarCodigoInteiro(produtos[i].codigo);
+      if (!codNorm) continue;
+      const num = Number(codNorm);
+      if (Number.isSafeInteger(num) && num > maior) maior = num;
+    }
+    return String(maior + 1);
+  }
+
+  function alternarCabecalho() {
+    const header = document.getElementById("mainHeader");
+    const btn = document.getElementById("btnToggleHeader");
+    const recolhido = header.classList.toggle("collapsed");
+    localStorage.setItem(HEADER_COLLAPSED_KEY, recolhido ? "1" : "0");
+    if (btn) {
+      btn.textContent = recolhido ? "▴" : "▾";
+      btn.setAttribute("aria-expanded", String(!recolhido));
+      btn.title = recolhido ? "Mostrar cabeçalho" : "Esconder cabeçalho";
+    }
+  }
+
+  function carregarEstadoCabecalho() {
+    const recolhido = localStorage.getItem(HEADER_COLLAPSED_KEY) === "1";
+    const header = document.getElementById("mainHeader");
+    const btn = document.getElementById("btnToggleHeader");
+    header.classList.toggle("collapsed", recolhido);
+    if (btn) {
+      btn.textContent = recolhido ? "▴" : "▾";
+      btn.setAttribute("aria-expanded", String(!recolhido));
+      btn.title = recolhido ? "Mostrar cabeçalho" : "Esconder cabeçalho";
+    }
+  }
+
+  function irParaTabela(focarPrimeiraLinha = true) {
+    const wrap = document.getElementById("tableWrap");
+    const header = document.getElementById("mainHeader");
+    if (!wrap) return;
+    const headerHeight = header ? header.getBoundingClientRect().height : 0;
+    const targetY = Math.max(0, wrap.getBoundingClientRect().top + window.scrollY - headerHeight - 14);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+
+    if (focarPrimeiraLinha) {
+      const primeiroInput = document.querySelector("#tabelaCorpo tr:first-child input.cell-input:not([readonly])");
+      if (primeiroInput) {
+        setTimeout(() => {
+          primeiroInput.focus();
+          if (typeof primeiroInput.select === "function") primeiroInput.select();
+        }, 120);
+      }
+    }
+  }
 
   function usuarioParaEmail(usuario) {
     const limpo = String(usuario || "").trim().toLowerCase();
@@ -458,10 +776,122 @@
     return String(emailOuUsuario || "desconhecido").replace(new RegExp(`@${DOMINIO_EQUIPE}$`, "i"), "");
   }
 
+  function corDoUsuario(nome) {
+    const limpo = String(nome || "").trim().toLowerCase();
+    if (limpo === "admin" || limpo === ADMIN_EMAIL) return "#111827";
+    let hash = 0;
+    for (let i = 0; i < limpo.length; i++) hash = limpo.charCodeAt(i) + ((hash << 5) - hash);
+    return PALETA_CORES[Math.abs(hash) % PALETA_CORES.length];
+  }
+
+  function ultimasAlteracoesDoCodigo(codigo) {
+    const cod = String(codigo || "");
+    if (!cod) return [];
+    const achados = [];
+    for (let i = 0; i < logs.length && achados.length < 3; i++) {
+      if (String(logs[i].codigo) === cod) achados.push(logs[i]);
+    }
+    return achados;
+  }
+
+  function abrirLogDoProduto(codigo) {
+    abrirLog();
+    const input = document.getElementById("buscaLog");
+    if (input) {
+      input.value = codigo;
+      renderizarLog();
+    }
+  }
+
   function obterColunaDef(key) {
     return COLUNAS_DEF.find(c => c.key === key) || COLUNAS_DEF[0];
   }
 
+  function carregarConfigFoco() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FOCO_COLS_KEY) || "null");
+      if (Array.isArray(saved)) colunasOcultasFoco = new Set(saved);
+    } catch (e) {}
+  }
+
+  function salvarConfigFoco() {
+    localStorage.setItem(FOCO_COLS_KEY, JSON.stringify(Array.from(colunasOcultasFoco)));
+  }
+
+  function alternarColunaNoFoco(key, visivel) {
+    if (visivel) colunasOcultasFoco.delete(key);
+    else colunasOcultasFoco.add(key);
+    salvarConfigFoco();
+    if (modoFoco) {
+      construirEstruturaTabela();
+      renderizar();
+    }
+  }
+
+  function colunasVisiveis() {
+    return modoFoco ? ordemColunas.filter(k => !colunasOcultasFoco.has(k)) : ordemColunas;
+  }
+
+  function marcarMudadoAgora(id) {
+    mudadosAgora.set(id, Date.now() + 8000);
+    setTimeout(() => {
+      const exp = mudadosAgora.get(id);
+      if (exp && Date.now() >= exp) {
+        mudadosAgora.delete(id);
+        const tr = document.querySelector(`tr[data-id="${id}"]`);
+        if (tr) tr.classList.remove("just-changed");
+      }
+    }, 8200);
+  }
+
+  // === INATIVIDADE (20 MIN) ===
+  function registrarAtividade() {
+    if (!usuarioAtual) return;
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    reiniciarTimerInatividade();
+  }
+
+  function reiniciarTimerInatividade() {
+    clearTimeout(timerInatividade);
+    if (!usuarioAtual) return;
+    timerInatividade = setTimeout(verificarInatividade, INATIVIDADE_MS + 500);
+  }
+
+  function verificarInatividade() {
+    if (!usuarioAtual) return;
+    const ultima = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || "0");
+    if (Date.now() - ultima >= INATIVIDADE_MS) {
+      sair("Sessão encerrada por inatividade (20 minutos).");
+    } else {
+      reiniciarTimerInatividade();
+    }
+  }
+
+  ["click", "keydown", "mousemove", "scroll", "touchstart", "input"].forEach(ev => {
+    window.addEventListener(ev, registrarAtividade, { passive: true });
+  });
+
+  // === DRAWERS (MENU E LOG) ===
+  function abrirMenu() {
+    document.getElementById("logDrawer").classList.remove("open");
+    document.getElementById("drawerOverlay").classList.add("open");
+    document.getElementById("menuDrawer").classList.add("open");
+  }
+
+  function fecharMenu() {
+    document.getElementById("menuDrawer").classList.remove("open");
+    if (!document.getElementById("logDrawer").classList.contains("open")) {
+      document.getElementById("drawerOverlay").classList.remove("open");
+    }
+  }
+
+  function fecharDrawers() {
+    document.getElementById("menuDrawer").classList.remove("open");
+    document.getElementById("logDrawer").classList.remove("open");
+    document.getElementById("drawerOverlay").classList.remove("open");
+  }
+
+  // === LAYOUT E MODO FOCO ===
   function carregarConfigLayout() {
     try {
       const savedOrder = JSON.parse(localStorage.getItem(COL_ORDER_KEY) || "null");
@@ -488,19 +918,71 @@
     localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(largurasColunas));
   }
 
+  function alternarModoFoco() {
+    modoFoco = !modoFoco;
+    localStorage.setItem(FOCO_MODE_KEY, modoFoco ? "1" : "0");
+    atualizarBotaoModoFoco();
+    construirEstruturaTabela();
+    renderizar();
+    mostrarToast(modoFoco ? "Modo Foco ativado com suas colunas." : "Todas as colunas visíveis.");
+  }
+
+  function atualizarBotaoModoFoco() {
+    const btn = document.getElementById("btnModoFoco");
+    if (!btn) return;
+    btn.classList.toggle("active-mode", modoFoco);
+    btn.textContent = modoFoco ? "🎯 Foco: ON" : "🎯 Foco";
+  }
+
+  function alternarOrdenacao(key) {
+    if (sortCol !== key) {
+      sortCol = key;
+      sortDir = "asc";
+    } else if (sortDir === "asc") {
+      sortDir = "desc";
+    } else {
+      sortCol = "codigo";
+      sortDir = "asc";
+    }
+    paginaAtual = 1;
+    construirEstruturaTabela();
+    renderizar();
+  }
+
+  function compararProdutos(a, b) {
+    const dir = sortDir === "desc" ? -1 : 1;
+    if (sortCol === "estoque" || sortCol === "custo" || sortCol === "est_cus") {
+      return ((Number(a[sortCol]) || 0) - (Number(b[sortCol]) || 0)) * dir;
+    }
+    if (sortCol === "codigo") {
+      const na = Number(a.codigo);
+      const nb = Number(b.codigo);
+      if (!isNaN(na) && !isNaN(nb) && a.codigo !== "" && b.codigo !== "") {
+        return (na - nb) * dir;
+      }
+    }
+    return String(a[sortCol] ?? "").localeCompare(String(b[sortCol] ?? ""), "pt-BR", { numeric: true, sensitivity: "base" }) * dir;
+  }
+
   function construirEstruturaTabela() {
     const colgroup = document.getElementById("tabelaColgroup");
     const thead = document.getElementById("tabelaCabecalho");
+    const visiveis = colunasVisiveis();
 
-    colgroup.innerHTML = ordemColunas.map(key => {
+    colgroup.innerHTML = visiveis.map(key => {
       const w = largurasColunas[key] || obterColunaDef(key).width;
       return `<col data-key="${key}" style="width:${w}px;" />`;
     }).join("");
 
-    const thCells = ordemColunas.map((key, idx) => {
+    const thCells = visiveis.map((key, idx) => {
       const def = obterColunaDef(key);
-      const cls = def.align === "right" ? "num" : def.align === "center" ? "center" : "";
-      return `<th class="${cls}">${escapeHtml(def.label)}<div class="col-resizer" data-idx="${idx}" data-key="${key}"></div></th>`;
+      const isSort = sortCol === key;
+      const arrow = isSort ? (sortDir === "asc" ? "▲" : "▼") : "⇅";
+      const cls = [
+        def.align === "right" ? "num" : def.align === "center" ? "center" : "",
+        isSort ? "sort-active" : ""
+      ].filter(Boolean).join(" ");
+      return `<th class="${cls}" onclick="alternarOrdenacao('${key}')" title="Clique para ordenar por ${escapeHtml(def.label)}">${escapeHtml(def.label)}<span class="sort-arrow">${arrow}</span><div class="col-resizer" data-idx="${idx}" data-key="${key}" onclick="event.stopPropagation()"></div></th>`;
     }).join("");
 
     thead.innerHTML = `<tr>${thCells}</tr>`;
@@ -510,7 +992,7 @@
 
   function atualizarLarguraTotalTabela() {
     const tabela = document.getElementById("tabelaProdutos");
-    const total = ordemColunas.reduce((acc, key) => acc + (largurasColunas[key] || obterColunaDef(key).width), 0);
+    const total = colunasVisiveis().reduce((acc, key) => acc + (largurasColunas[key] || obterColunaDef(key).width), 0);
     tabela.style.width = total + "px";
   }
 
@@ -568,6 +1050,7 @@
     lista.innerHTML = ordemColunas.map((key, idx) => {
       const def = obterColunaDef(key);
       const largura = largurasColunas[key] || def.width;
+      const visivelNoFoco = !colunasOcultasFoco.has(key);
       return `
         <div class="layout-row">
           <div class="layout-row-top">
@@ -582,6 +1065,10 @@
             <input type="range" min="55" max="650" step="5" value="${largura}" oninput="alterarLarguraColuna('${key}', this.value)" />
             <span class="layout-width-val" id="lbl-w-${key}">${largura}px</span>
           </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text);cursor:pointer;">
+            <input type="checkbox" ${visivelNoFoco ? "checked" : ""} onchange="alternarColunaNoFoco('${key}', this.checked)" />
+            Mostrar no Modo Foco
+          </label>
         </div>
       `;
     }).join("");
@@ -611,17 +1098,77 @@
   function restaurarLayoutPadrao() {
     ordemColunas = COLUNAS_DEF.map(c => c.key);
     largurasColunas = Object.fromEntries(COLUNAS_DEF.map(c => [c.key, c.width]));
+    colunasOcultasFoco = new Set(["un", "custo", "est_cus"]);
     salvarConfigLayout();
+    salvarConfigFoco();
     construirEstruturaTabela();
     renderizar();
     renderizarLayoutModal();
     mostrarToast("Layout padrão restaurado!");
   }
 
+  // === SENHA (com validação da senha atual) ===
+  function abrirModalSenha() {
+    document.getElementById("senhaAtual").value = "";
+    document.getElementById("novaSenha1").value = "";
+    document.getElementById("novaSenha2").value = "";
+    document.getElementById("senhaModalOverlay").classList.add("open");
+    document.getElementById("senhaAtual").focus();
+  }
+
+  function fecharModalSenha(event) {
+    if (event && event.target !== event.currentTarget) return;
+    document.getElementById("senhaModalOverlay").classList.remove("open");
+  }
+
+  async function salvarNovaSenha(e) {
+    e.preventDefault();
+    const atual = document.getElementById("senhaAtual").value;
+    const s1 = document.getElementById("novaSenha1").value;
+    const s2 = document.getElementById("novaSenha2").value;
+
+    if (s1 !== s2) {
+      await mostrarAlerta("A nova senha e a confirmação não conferem.", "Senha inválida");
+      return;
+    }
+    if (s1 === atual) {
+      await mostrarAlerta("A nova senha precisa ser diferente da senha atual.", "Senha inválida");
+      return;
+    }
+
+    const btn = document.getElementById("btnSalvarSenha");
+    btn.disabled = true;
+    btn.textContent = "Validando...";
+
+    const { error: authErr } = await sb.auth.signInWithPassword({
+      email: usuarioAtual.email,
+      password: atual
+    });
+
+    if (authErr) {
+      btn.disabled = false;
+      btn.textContent = "Salvar senha";
+      await mostrarAlerta("Senha atual incorreta.", "Falha na validação");
+      return;
+    }
+
+    btn.textContent = "Salvando...";
+    const { error } = await sb.auth.updateUser({ password: s1 });
+    btn.disabled = false;
+    btn.textContent = "Salvar senha";
+
+    if (error) {
+      await mostrarAlerta("Erro ao alterar senha: " + error.message, "Erro");
+      return;
+    }
+    fecharModalSenha();
+    mostrarToast("Senha alterada com sucesso!");
+  }
+
   function atualizarBotaoFullscreen() {
     const btn = document.getElementById("btnFullscreen");
     const ativo = Boolean(document.fullscreenElement) || document.body.classList.contains("pseudo-fullscreen");
-    if (btn) btn.textContent = ativo ? "🗗 Sair" : "⛶ Tela cheia";
+    if (btn) btn.textContent = ativo ? "🗗 Sair tela cheia" : "⛶ Tela cheia";
   }
 
   async function alternarTelaCheia() {
@@ -646,7 +1193,7 @@
     const cus = Number(row.custo) || 0;
     return {
       id: row.id,
-      codigo: String(row.codigo ?? ""),
+      codigo: normalizarCodigoInteiro(row.codigo),
       nome: String(row.nome ?? ""),
       un: String(row.un ?? "UN"),
       estoque: est,
@@ -679,8 +1226,8 @@
   }
 
   function definirStatusSync(online) {
-    const dot = document.getElementById("syncDot");
-    if (dot) dot.classList.toggle("offline", !online);
+    const menuDot = document.getElementById("menuSyncDot");
+    if (menuDot) menuDot.classList.toggle("offline", !online);
   }
 
   // === AUTENTICAÇÃO ===
@@ -707,11 +1254,15 @@
     }
 
     usuarioAtual = data.user;
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
     iniciarSessao();
   }
 
-  async function sair() {
+  async function sair(mensagemMotivo) {
     flushEdicoesEmFoco();
+    clearTimeout(timerInatividade);
+    clearInterval(timerPolling);
+    timerPolling = null;
     if (canalRealtime) {
       await sb.removeChannel(canalRealtime);
       canalRealtime = null;
@@ -719,14 +1270,31 @@
     await sb.auth.signOut();
     usuarioAtual = null;
     document.getElementById("authOverlay").style.display = "flex";
-    document.getElementById("userLabel").textContent = "Desconectado";
+    document.getElementById("menuUserLabel").textContent = "Desconectado";
+    const errBox = document.getElementById("authError");
+    if (mensagemMotivo && typeof mensagemMotivo === "string") {
+      errBox.textContent = mensagemMotivo;
+      errBox.style.display = "block";
+    } else {
+      errBox.style.display = "none";
+    }
   }
 
   async function iniciarSessao() {
     document.getElementById("authOverlay").style.display = "none";
-    document.getElementById("userLabel").textContent = formatarUsuarioLog(usuarioAtual?.email);
+    const nome = formatarUsuarioLog(usuarioAtual?.email);
+    document.getElementById("menuUserLabel").textContent = nome;
+
+    const isAdmin = ehAdmin();
+    const labelImportar = document.getElementById("labelImportar");
+    const btnNovoProduto = document.getElementById("btnNovoProduto");
+    if (labelImportar) labelImportar.style.display = isAdmin ? "inline-flex" : "none";
+    if (btnNovoProduto) btnNovoProduto.style.display = "inline-flex";
+
+    registrarAtividade();
     await Promise.all([carregarProdutosRemotos(), recarregarLogs()]);
     assinarRealtime();
+    iniciarPolling();
   }
 
   async function carregarProdutosRemotos() {
@@ -742,6 +1310,7 @@
     }
 
     definirStatusSync(true);
+    ultimoSyncIso = new Date().toISOString();
     produtoPorId = new Map();
     produtos = (data || []).map(row => {
       const item = montarItem(row);
@@ -752,12 +1321,79 @@
     renderizar();
   }
 
+  async function sincronizarAlteracoesRecentes() {
+    if (!usuarioAtual || !ultimoSyncIso) return;
+    if (document.visibilityState !== "visible") return;
+    if (edicoesEmFoco.size > 0 || haModalAberto()) return;
+
+    const { data, error } = await sb
+      .from("produtos")
+      .select("*")
+      .gt("updated_at", ultimoSyncIso);
+
+    if (error) {
+      definirStatusSync(false);
+      return;
+    }
+    definirStatusSync(true);
+    ultimoSyncIso = new Date().toISOString();
+
+    if (data && data.length > 0) {
+      let houveMudanca = false;
+      data.forEach(row => {
+        const atualizado = montarItem(row);
+        const jaEmEdicao = Array.from(edicoesEmFoco.keys()).some(k => k.startsWith(atualizado.id + "::"));
+        if (jaEmEdicao) return;
+
+        if (produtoPorId.has(atualizado.id)) {
+          const idx = produtos.findIndex(p => p.id === atualizado.id);
+          if (idx !== -1) produtos[idx] = atualizado;
+        } else {
+          produtos.unshift(atualizado);
+        }
+        produtoPorId.set(atualizado.id, atualizado);
+        marcarMudadoAgora(atualizado.id);
+        houveMudanca = true;
+      });
+      if (houveMudanca) {
+        recalcularStatsCache();
+        renderizar();
+      }
+    }
+  }
+
+  function iniciarPolling() {
+    clearInterval(timerPolling);
+    timerPolling = setInterval(() => {
+      if (haModalAberto() || edicoesEmFoco.size > 0) return;
+      sincronizarAlteracoesRecentes();
+      recarregarLogs();
+    }, POLLING_MS);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && usuarioAtual) {
+      verificarInatividade();
+      if (!haModalAberto() && edicoesEmFoco.size === 0) {
+        sincronizarAlteracoesRecentes();
+        recarregarLogs();
+      }
+    }
+  });
+  window.addEventListener("focus", () => {
+    if (usuarioAtual) {
+      verificarInatividade();
+      if (!haModalAberto() && edicoesEmFoco.size === 0) {
+        sincronizarAlteracoesRecentes();
+      }
+    }
+  });
+
   async function recarregarLogs() {
     const { data, error } = await sb
       .from("log_alteracoes")
       .select("*")
-      .order("created_at", { ascending: false })
-      .limit(99999);
+      .order("created_at", { ascending: false });
 
     if (error) return;
     logs = (data || []).map(l => ({
@@ -772,6 +1408,7 @@
     }));
     document.getElementById("logCount").textContent = logs.length;
     if (document.getElementById("logDrawer").classList.contains("open")) renderizarLog();
+    if (!haModalAberto() && edicoesEmFoco.size === 0) renderizar();
   }
 
   function assinarRealtime() {
@@ -786,7 +1423,7 @@
           produtoPorId.delete(oldId);
           produtos = produtos.filter(p => p.id !== oldId);
           recalcularStatsCache();
-          renderizar();
+          if (!haModalAberto() && edicoesEmFoco.size === 0) renderizar();
           return;
         }
         const row = payload.new;
@@ -802,8 +1439,9 @@
           produtos.unshift(atualizado);
         }
         produtoPorId.set(atualizado.id, atualizado);
+        marcarMudadoAgora(atualizado.id);
         recalcularStatsCache();
-        renderizar();
+        if (!haModalAberto() && edicoesEmFoco.size === 0) renderizar();
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "log_alteracoes" }, (payload) => {
         const l = payload.new;
@@ -821,6 +1459,7 @@
         });
         document.getElementById("logCount").textContent = logs.length;
         if (document.getElementById("logDrawer").classList.contains("open")) renderizarLog();
+        if (!haModalAberto() && edicoesEmFoco.size === 0) renderizar();
       })
       .subscribe((status) => {
         definirStatusSync(status === "SUBSCRIBED");
@@ -829,6 +1468,11 @@
 
   async function salvarItemNaNuvem(item, campo, valorInicial, valorFinal) {
     const autor = formatarUsuarioLog(usuarioAtual?.email);
+    const agoraIso = new Date().toISOString();
+    item.updated_at = agoraIso;
+    item.updated_by = autor;
+    marcarMudadoAgora(item.id);
+
     const payload = {
       codigo: item.codigo,
       nome: item.nome,
@@ -839,7 +1483,7 @@
       conferido: item.conferido,
       obs: item.obs,
       alterado: true,
-      updated_at: new Date().toISOString(),
+      updated_at: agoraIso,
       updated_by: autor
     };
 
@@ -853,20 +1497,46 @@
     const deStr = valorInicial === "" || valorInicial === undefined || valorInicial === null ? "(vazio)" : String(valorInicial);
     const paraStr = valorFinal === "" || valorFinal === undefined || valorFinal === null ? "(vazio)" : String(valorFinal);
 
-    await sb.from("log_alteracoes").insert({
+    const { data: logInserido } = await sb.from("log_alteracoes").insert({
       usuario_email: autor,
       codigo: item.codigo || "(sem código)",
       nome: item.nome || "(sem nome)",
       campo: NOMES_CAMPOS[campo] || campo,
       valor_anterior: deStr,
       valor_novo: paraStr
-    });
+    }).select().single();
+
+    if (logInserido && !logs.some(x => x.id === logInserido.id)) {
+      logs.unshift({
+        id: logInserido.id,
+        dataHora: new Date(logInserido.created_at).toLocaleString("pt-BR"),
+        usuario: formatarUsuarioLog(logInserido.usuario_email),
+        codigo: logInserido.codigo,
+        nome: logInserido.nome,
+        campo: logInserido.campo,
+        de: logInserido.valor_anterior,
+        para: logInserido.valor_novo
+      });
+      document.getElementById("logCount").textContent = logs.length;
+      if (document.getElementById("logDrawer").classList.contains("open")) renderizarLog();
+      if (!haModalAberto() && edicoesEmFoco.size === 0) renderizar();
+    }
 
     definirStatusSync(true);
-    mostrarToast("Salvo na nuvem e registrado no log!");
+    mostrarToast("Salvo na nuvem!");
+  }
+
+  function alternarStatusDireto(id) {
+    const item = produtoPorId.get(id);
+    if (!item) return;
+    const antigo = item.conferido;
+    const novo = antigo === "OK" ? "SEM CONFERENCIA" : "OK";
+    aplicarValorLocal(id, "conferido", novo);
+    salvarItemNaNuvem(item, "conferido", antigo, novo);
   }
 
   function iniciarEdicaoCampo(id, campo) {
+    if (campo === "codigo") return;
     const item = produtoPorId.get(id);
     if (!item) return;
     const chave = `${id}::${campo}`;
@@ -876,6 +1546,7 @@
   }
 
   function finalizarEdicaoCampo(id, campo, valor) {
+    if (campo === "codigo") return;
     const item = produtoPorId.get(id);
     if (!item) return;
 
@@ -888,6 +1559,22 @@
     const valorFinal = item[campo];
     if (String(valorInicial ?? "") !== String(valorFinal ?? "")) {
       salvarItemNaNuvem(item, campo, valorInicial, valorFinal);
+    }
+  }
+
+  function navegarTecladoPlanilha(e, inputEl) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const campo = inputEl.dataset.campo;
+    const tr = inputEl.closest("tr");
+    const destinoTr = e.shiftKey ? tr?.previousElementSibling : tr?.nextElementSibling;
+    inputEl.blur();
+    if (destinoTr) {
+      const proximoInput = destinoTr.querySelector(`input[data-campo="${campo}"]:not([readonly])`);
+      if (proximoInput) {
+        proximoInput.focus();
+        proximoInput.select();
+      }
     }
   }
 
@@ -908,14 +1595,17 @@
 
   function abrirLog() {
     flushEdicoesEmFoco();
+    document.getElementById("menuDrawer").classList.remove("open");
     renderizarLog();
     document.getElementById("drawerOverlay").classList.add("open");
     document.getElementById("logDrawer").classList.add("open");
   }
 
   function fecharLog() {
-    document.getElementById("drawerOverlay").classList.remove("open");
     document.getElementById("logDrawer").classList.remove("open");
+    if (!document.getElementById("menuDrawer").classList.contains("open")) {
+      document.getElementById("drawerOverlay").classList.remove("open");
+    }
   }
 
   function renderizarLog() {
@@ -936,26 +1626,32 @@
       return;
     }
 
-    container.innerHTML = filtrados.slice(0, 200).map(l => `
-      <div class="log-item">
-        <div class="log-item-top">
-          <span><strong>${escapeHtml(l.campo)}</strong></span>
-          <span>${escapeHtml(l.dataHora)}</span>
+    container.innerHTML = filtrados.map(l => {
+      const cor = corDoUsuario(l.usuario);
+      return `
+        <div class="log-item" style="border-left-color:${cor};">
+          <div class="log-item-top">
+            <span><strong>${escapeHtml(l.campo)}</strong></span>
+            <span>${escapeHtml(l.dataHora)}</span>
+          </div>
+          <div class="log-user"><span class="log-user-dot" style="background:${cor};"></span>👤 ${escapeHtml(l.usuario || "desconhecido")}</div>
+          <div class="log-item-prod">[${escapeHtml(l.codigo)}] ${escapeHtml(l.nome)}</div>
+          <div class="log-diff">
+            <span class="val-old">${escapeHtml(l.de)}</span>
+            <span>➔</span>
+            <span class="val-new">${escapeHtml(l.para)}</span>
+          </div>
         </div>
-        <div class="log-user">👤 ${escapeHtml(l.usuario || "desconhecido")}</div>
-        <div class="log-item-prod">[${escapeHtml(l.codigo)}] ${escapeHtml(l.nome)}</div>
-        <div class="log-diff">
-          <span class="val-old">${escapeHtml(l.de)}</span>
-          <span>➔</span>
-          <span class="val-new">${escapeHtml(l.para)}</span>
-        </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
-  function exportarLogTXT() {
+  async function exportarLogTXT() {
     flushEdicoesEmFoco();
-    if (logs.length === 0) return alert("Não há alterações registradas no log para exportar.");
+    if (logs.length === 0) {
+      await mostrarAlerta("Não há alterações registradas no log para exportar.", "Log vazio");
+      return;
+    }
     const linhas = logs.map(l => `[${l.dataHora}] Usuário: ${l.usuario} | Cód: ${l.codigo} | ${l.nome} | Campo: ${l.campo} | De: "${l.de}" -> Para: "${l.para}"`);
     const blob = new Blob([linhas.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -971,6 +1667,13 @@
     t.classList.add("show");
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function sincronizarControlesPaginacao(textoInfo, totalPaginas) {
+    document.querySelectorAll(".pagerInfo").forEach(el => { el.textContent = textoInfo; });
+    document.querySelectorAll(".pageSizeSelect").forEach(sel => { sel.value = String(pageSize); });
+    document.querySelectorAll(".btnPrevPage").forEach(btn => { btn.disabled = paginaAtual <= 1; });
+    document.querySelectorAll(".btnNextPage").forEach(btn => { btn.disabled = paginaAtual >= totalPaginas; });
   }
 
   function alterarPageSize(val) {
@@ -989,50 +1692,66 @@
   function renderizarCelula(item, key) {
     const id = item.id;
     switch (key) {
-      case "codigo":
-        return `<td><input class="cell-input w-cod" value="${escapeHtml(item.codigo)}" onfocus="iniciarEdicaoCampo('${id}','codigo')" onblur="finalizarEdicaoCampo('${id}','codigo',this.value)" /></td>`;
+      case "codigo": {
+        const ultimas = ultimasAlteracoesDoCodigo(item.codigo);
+        const dotsHtml = ultimas.length > 0
+          ? `<div class="user-dots" onclick="abrirLogDoProduto('${escapeHtml(item.codigo)}')" title="Clique para ver as últimas alterações de ${escapeHtml(item.codigo)}">${ultimas.map(u => `<span class="user-dot" style="background:${corDoUsuario(u.usuario)}" title="${escapeHtml(u.usuario)}: ${escapeHtml(u.campo)}"></span>`).join("")}</div>`
+          : "";
+        return `<td class="cod-cell">${dotsHtml}<input class="cell-input w-cod code-locked" data-campo="codigo" readonly tabindex="-1" value="${escapeHtml(item.codigo)}" title="Código fixo (somente inteiro)" /></td>`;
+      }
       case "nome":
-        return `<td><input class="cell-input" value="${escapeHtml(item.nome)}" onfocus="iniciarEdicaoCampo('${id}','nome')" onblur="finalizarEdicaoCampo('${id}','nome',this.value)" /></td>`;
+        return `<td><input class="cell-input" data-campo="nome" value="${escapeHtml(item.nome)}" onkeydown="navegarTecladoPlanilha(event,this)" onfocus="iniciarEdicaoCampo('${id}','nome')" onblur="finalizarEdicaoCampo('${id}','nome',this.value)" /></td>`;
       case "un":
-        return `<td><input class="cell-input center" value="${escapeHtml(item.un)}" onfocus="iniciarEdicaoCampo('${id}','un')" onblur="finalizarEdicaoCampo('${id}','un',this.value)" /></td>`;
+        return `<td><input class="cell-input center" data-campo="un" value="${escapeHtml(item.un)}" onkeydown="navegarTecladoPlanilha(event,this)" onfocus="iniciarEdicaoCampo('${id}','un')" onblur="finalizarEdicaoCampo('${id}','un',this.value)" /></td>`;
       case "estoque":
-        return `<td><input type="number" step="any" class="cell-input num" value="${item.estoque}" onfocus="iniciarEdicaoCampo('${id}','estoque')" oninput="editarCampo('${id}','estoque',this.value)" onblur="finalizarEdicaoCampo('${id}','estoque',this.value)" /></td>`;
+        return `<td><input type="number" step="any" class="cell-input num" data-campo="estoque" value="${item.estoque}" onkeydown="navegarTecladoPlanilha(event,this)" onfocus="iniciarEdicaoCampo('${id}','estoque')" oninput="editarCampo('${id}','estoque',this.value)" onblur="finalizarEdicaoCampo('${id}','estoque',this.value)" /></td>`;
       case "custo":
-        return `<td><input type="number" step="any" class="cell-input num" value="${item.custo}" onfocus="iniciarEdicaoCampo('${id}','custo')" oninput="editarCampo('${id}','custo',this.value)" onblur="finalizarEdicaoCampo('${id}','custo',this.value)" /></td>`;
+        return `<td><input type="number" step="any" class="cell-input num" data-campo="custo" value="${item.custo}" onkeydown="navegarTecladoPlanilha(event,this)" onfocus="iniciarEdicaoCampo('${id}','custo')" oninput="editarCampo('${id}','custo',this.value)" onblur="finalizarEdicaoCampo('${id}','custo',this.value)" /></td>`;
       case "est_cus":
         return `<td class="num" style="font-weight:600; padding-right:14px;" data-estcus="${id}">${formatarMoeda(item.est_cus)}</td>`;
-      case "conferido":
+      case "conferido": {
+        const isOk = item.conferido === "OK";
         return `
-          <td>
-            <select class="cell-input ${item.conferido === 'OK' ? 'badge-ok' : 'badge-pend'}" onfocus="iniciarEdicaoCampo('${id}','conferido')" onchange="editarCampo('${id}','conferido',this.value); finalizarEdicaoCampo('${id}','conferido',this.value)">
-              <option value="OK" ${item.conferido === 'OK' ? 'selected' : ''}>OK</option>
-              <option value="SEM CONFERENCIA" ${item.conferido === 'SEM CONFERENCIA' ? 'selected' : ''}>SEM CONFERENCIA</option>
-            </select>
+          <td class="center">
+            <button type="button" class="status-toggle ${isOk ? "is-ok" : "is-pend"}" onclick="alternarStatusDireto('${id}')" title="Clique para alternar OK / SEM CONFERENCIA">
+              ${isOk ? "✓ OK" : "⏳ PENDENTE"}
+            </button>
           </td>
         `;
+      }
       case "obs":
-        return `<td><input class="cell-input" value="${escapeHtml(item.obs)}" placeholder="Observação..." onfocus="iniciarEdicaoCampo('${id}','obs')" onblur="finalizarEdicaoCampo('${id}','obs',this.value)" /></td>`;
+        return `<td><input class="cell-input" data-campo="obs" value="${escapeHtml(item.obs)}" placeholder="Observação..." onkeydown="navegarTecladoPlanilha(event,this)" onfocus="iniciarEdicaoCampo('${id}','obs')" onblur="finalizarEdicaoCampo('${id}','obs',this.value)" /></td>`;
       default:
         return "<td></td>";
     }
   }
 
   function renderizar() {
-    const termo = normalizar(document.getElementById("busca").value.trim());
+    const termoBruto = document.getElementById("busca").value.trim();
+    const termo = normalizar(termoBruto);
     const statusFiltro = document.getElementById("filtroStatus").value;
+    const eu = formatarUsuarioLog(usuarioAtual?.email).toLowerCase();
     const corpo = document.getElementById("tabelaCorpo");
+    const visiveis = colunasVisiveis();
 
     const filtrados = [];
     for (let i = 0; i < produtos.length; i++) {
       const item = produtos[i];
       if (statusFiltro === "ALTERADOS") {
         if (!item.alterado) continue;
+      } else if (statusFiltro === "MEUS") {
+        if ((item.updated_by || "").toLowerCase() !== eu) continue;
+      } else if (statusFiltro === "PENDENTES") {
+        if (item.conferido === "OK") continue;
       } else if (statusFiltro !== "TODOS" && item.conferido !== statusFiltro) {
         continue;
       }
+
       if (termo && !item._busca.includes(termo)) continue;
       filtrados.push(item);
     }
+
+    filtrados.sort(compararProdutos);
 
     totalFiltradosCache = filtrados.length;
     const totalPaginas = pageSize === 0 ? 1 : Math.max(1, Math.ceil(totalFiltradosCache / pageSize));
@@ -1041,6 +1760,7 @@
     const inicio = pageSize === 0 ? 0 : (paginaAtual - 1) * pageSize;
     const fim = pageSize === 0 ? filtrados.length : Math.min(filtrados.length, inicio + pageSize);
     const fatia = filtrados.slice(inicio, fim);
+    const agora = Date.now();
 
     const frag = document.createDocumentFragment();
     for (let i = 0; i < fatia.length; i++) {
@@ -1050,23 +1770,25 @@
       const classes = [];
       if (item.conferido === "OK") classes.push("ok-row");
       if (item.alterado) classes.push("edited-row");
+      const exp = mudadosAgora.get(item.id);
+      if (exp && exp > agora) classes.push("just-changed");
       tr.className = classes.join(" ");
-      tr.innerHTML = ordemColunas.map(key => renderizarCelula(item, key)).join("");
+      tr.innerHTML = visiveis.map(key => renderizarCelula(item, key)).join("");
       frag.appendChild(tr);
     }
 
     corpo.replaceChildren(frag);
 
-    document.getElementById("pagerInfo").textContent = totalFiltradosCache === 0
+    const textoInfo = totalFiltradosCache === 0
       ? "Nenhum item encontrado"
       : `Mostrando ${inicio + 1}–${fim} de ${totalFiltradosCache} filtrados (página ${paginaAtual}/${totalPaginas})`;
-    document.getElementById("btnPrevPage").disabled = paginaAtual <= 1;
-    document.getElementById("btnNextPage").disabled = paginaAtual >= totalPaginas;
+    sincronizarControlesPaginacao(textoInfo, totalPaginas);
 
     atualizarEstatisticas(totalFiltradosCache);
   }
 
   function aplicarValorLocal(id, campo, valor) {
+    if (campo === "codigo") return;
     const item = produtoPorId.get(id);
     if (!item) return;
 
@@ -1083,7 +1805,7 @@
       const celTotal = document.querySelector(`[data-estcus="${id}"]`);
       if (celTotal) celTotal.textContent = formatarMoeda(item.est_cus);
     } else {
-      const valorNovo = valor.trim();
+      const valorNovo = String(valor).trim();
       if (String(valorAntigo ?? "") === valorNovo) return;
       if (campo === "conferido") {
         if (valorAntigo === "OK" && valorNovo !== "OK") statsCache.totalOk--;
@@ -1127,17 +1849,20 @@
   }
 
   function limparBusca() {
+    clearTimeout(buscaTimer);
     document.getElementById("busca").value = "";
-    document.getElementById("filtroStatus").value = "TODOS";
     paginaAtual = 1;
     renderizar();
     document.getElementById("busca").focus();
   }
 
   async function adicionarProduto() {
+    if (!usuarioAtual) return;
+
     const autor = formatarUsuarioLog(usuarioAtual?.email);
+    const proximoCodigo = obterProximoCodigoInteiro();
     const novoPayload = {
-      codigo: "", nome: "NOVO PRODUTO", un: "UN", estoque: 0, custo: 0,
+      codigo: proximoCodigo, nome: "NOVO PRODUTO", un: "UN", estoque: 0, custo: 0,
       est_cus: 0, conferido: "SEM CONFERENCIA", obs: "", alterado: true,
       updated_by: autor
     };
@@ -1150,19 +1875,20 @@
 
     await sb.from("log_alteracoes").insert({
       usuario_email: autor,
-      codigo: "(sem código)",
+      codigo: proximoCodigo,
       nome: "NOVO PRODUTO",
       campo: "Novo Produto",
       valor_anterior: "-",
-      valor_novo: "Item criado na tabela"
+      valor_novo: `Código ${proximoCodigo} criado`
     });
 
     const item = montarItem(data);
     produtos.unshift(item);
     produtoPorId.set(item.id, item);
+    marcarMudadoAgora(item.id);
     recalcularStatsCache();
     limparBusca();
-    mostrarToast("Novo produto salvo na nuvem!");
+    mostrarToast(`Produto ${proximoCodigo} criado na nuvem!`);
   }
 
   function baixarJSON() {
@@ -1176,17 +1902,21 @@
     mostrarToast("Arquivo JSON baixado!");
   }
 
-  function exportarExcel() {
+  async function exportarExcel() {
     flushEdicoesEmFoco();
-    if (typeof XLSX === "undefined") return alert("A biblioteca de Excel não pôde ser carregada.");
+    if (typeof XLSX === "undefined") {
+      await mostrarAlerta("A biblioteca de Excel não pôde ser carregada.", "Erro");
+      return;
+    }
     const linhas = [
       ["Código", "Nome", "UN", "Estoque", "Custo", "Est+Cus", "CONFERIDO", "OBS", "ALTERADO"]
     ];
     for (let i = 0; i < produtos.length; i++) {
       const p = produtos[i];
-      const codNum = Number(p.codigo);
+      const codNorm = normalizarCodigoInteiro(p.codigo);
+      const codNum = Number(codNorm);
       linhas.push([
-        !isNaN(codNum) && p.codigo !== "" ? codNum : p.codigo,
+        codNorm !== "" && Number.isSafeInteger(codNum) ? codNum : codNorm,
         p.nome, p.un, Number(p.estoque) || 0, Number(p.custo) || 0,
         Number((Number(p.estoque) * Number(p.custo)).toFixed(6)) || 0,
         p.conferido, p.obs, p.alterado ? "SIM" : ""
@@ -1207,11 +1937,22 @@
     mostrarToast("Planilha Excel exportada com aba de Log!");
   }
 
-  document.getElementById("importarArquivo").addEventListener("change", function(e) {
+  document.getElementById("importarArquivo").addEventListener("change", async function(e) {
     const file = e.target.files[0];
     if (!file) return;
+    fecharMenu();
 
-    if (!confirm("Os itens do arquivo serão adicionados à tabela online no Supabase. Continuar?")) {
+    if (!ehAdmin()) {
+      e.target.value = "";
+      await mostrarAlerta("Apenas o administrador (admin) pode importar itens para a nuvem.", "Permissão negada");
+      return;
+    }
+
+    const confirmado = await mostrarConfirmacao(
+      "Os itens do arquivo serão adicionados à tabela online no Supabase. Continuar?",
+      { titulo: "Importar para a nuvem", textoConfirmar: "Importar" }
+    );
+    if (!confirmado) {
       e.target.value = "";
       return;
     }
@@ -1225,7 +1966,7 @@
         const chunk = lista.slice(i, i + chunkSize);
         const { error } = await sb.from("produtos").insert(chunk);
         if (error) {
-          alert("Erro ao importar lote: " + error.message);
+          await mostrarAlerta("Erro ao importar lote: " + error.message, "Erro na importação");
           return;
         }
       }
@@ -1235,7 +1976,7 @@
 
     if (file.name.endsWith(".json")) {
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = async function(evt) {
         try {
           const dados = JSON.parse(evt.target.result);
           if (Array.isArray(dados)) {
@@ -1243,7 +1984,7 @@
               const est = parseFloat(d.estoque) || 0;
               const cus = parseFloat(d.custo) || 0;
               return {
-                codigo: String(d.codigo ?? "").trim(),
+                codigo: normalizarCodigoInteiro(d.codigo),
                 nome: String(d.nome ?? "").trim(),
                 un: String(d.un ?? "UN").trim(),
                 estoque: est, custo: cus, est_cus: Number((est * cus).toFixed(6)),
@@ -1253,14 +1994,16 @@
                 updated_by: autor
               };
             });
-            enviarLote(lista);
+            await enviarLote(lista);
           }
-        } catch (err) { alert("Erro ao ler o arquivo JSON."); }
+        } catch (err) {
+          await mostrarAlerta("Erro ao ler o arquivo JSON.", "Arquivo inválido");
+        }
       };
       reader.readAsText(file, "UTF-8");
     } else {
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = async function(evt) {
         const wb = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true });
         let startIdx = rows.findIndex(r => r && String(r[0]).trim() === "Código");
@@ -1273,7 +2016,7 @@
           const est = parseFloat(r[3]) || 0;
           const cus = parseFloat(r[4]) || 0;
           lista.push({
-            codigo: String(r[0] ?? "").trim(),
+            codigo: normalizarCodigoInteiro(r[0]),
             nome: String(r[1] ?? "").trim(),
             un: String(r[2] ?? "UN").trim(),
             estoque: est, custo: cus, est_cus: Number((est * cus).toFixed(6)),
@@ -1283,7 +2026,7 @@
             updated_by: autor
           });
         }
-        if (lista.length > 0) enviarLote(lista);
+        if (lista.length > 0) await enviarLote(lista);
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1299,17 +2042,74 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  document.getElementById("busca").addEventListener("input", function() {
+  const buscaInput = document.getElementById("busca");
+  buscaInput.addEventListener("input", function() {
     clearTimeout(buscaTimer);
     buscaTimer = setTimeout(() => { paginaAtual = 1; renderizar(); }, 140);
   });
+  buscaInput.addEventListener("keydown", function(e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    clearTimeout(buscaTimer);
+    paginaAtual = 1;
+    renderizar();
+    irParaTabela(true);
+  });
+
   document.getElementById("filtroStatus").addEventListener("change", () => { paginaAtual = 1; renderizar(); });
 
+  window.addEventListener("keydown", function(e) {
+    if (e.key !== "Escape") return;
+    const dialogModal = document.getElementById("dialogModalOverlay");
+    const senhaModal = document.getElementById("senhaModalOverlay");
+    const layoutModal = document.getElementById("layoutModalOverlay");
+    const logDrawer = document.getElementById("logDrawer");
+    const menuDrawer = document.getElementById("menuDrawer");
+    if (dialogModal.classList.contains("open")) {
+      resolverDialog(false);
+      return;
+    }
+    if (senhaModal.classList.contains("open")) {
+      fecharModalSenha();
+      return;
+    }
+    if (layoutModal.classList.contains("open")) {
+      fecharLayoutModal();
+      return;
+    }
+    if (logDrawer.classList.contains("open") || menuDrawer.classList.contains("open")) {
+      fecharDrawers();
+      return;
+    }
+    if (usuarioAtual) {
+      e.preventDefault();
+      if (document.activeElement && document.activeElement.tagName === "INPUT" && document.activeElement !== buscaInput) {
+        document.activeElement.blur();
+      }
+      clearTimeout(buscaTimer);
+      buscaInput.value = "";
+      paginaAtual = 1;
+      renderizar();
+      buscaInput.focus();
+    }
+  });
+
   (async function bootstrap() {
+    carregarEstadoCabecalho();
     carregarConfigLayout();
+    carregarConfigFoco();
+    atualizarBotaoModoFoco();
     construirEstruturaTabela();
     const { data } = await sb.auth.getSession();
     if (data?.session?.user) {
+      const ultima = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || "0");
+      if (ultima > 0 && Date.now() - ultima >= INATIVIDADE_MS) {
+        await sb.auth.signOut();
+        const errBox = document.getElementById("authError");
+        errBox.textContent = "Sessão encerrada por inatividade (20 minutos).";
+        errBox.style.display = "block";
+        return;
+      }
       usuarioAtual = data.session.user;
       iniciarSessao();
     }
